@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252a2d"/><stop offset="1" stop-color="#090b0d"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff5145"/><stop offset="1" stop-color="#9f1018"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="512" height="512" rx="92" fill="#050607"/>
+<rect x="16" y="16" width="480" height="480" rx="78" fill="url(#bg)" stroke="#70777a" stroke-width="5"/>
+<path d="M256 54 414 112v119c0 108-65 180-158 226C163 411 98 339 98 231V112z" fill="#111619" stroke="#aeb4b4" stroke-width="12"/>
+<path d="M256 83 385 130v100c0 89-51 148-129 190-78-42-129-101-129-190V130z" fill="none" stroke="#3c4548" stroke-width="5"/>
+<g opacity=".35" fill="#7c8587"><path d="M126 265h35v-61h29v61h20v-92h31v92h24v-48h25v48h34v-77h26v77h31v45H126z"/></g>
+<circle cx="256" cy="225" r="113" fill="#e3272d" opacity=".17" filter="url(#shadow)"/>
+<g fill="none" stroke="url(#red)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="256" cy="225" r="36"/>
+ <path d="M256 189v-82m-32 100-70-41m134 41 70-41M220 255l-42 72m114-72 42 72M256 261v83"/>
+</g>
+<circle cx="256" cy="225" r="13" fill="#f2e8df"/>
+<path d="M146 366h220" stroke="#e3272d" stroke-width="8"/>
+<path d="M170 387h172" stroke="#7b8588" stroke-width="3"/>
+<text x="256" y="432" fill="#f0eee8" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="48" font-weight="900" text-anchor="middle" letter-spacing="4">封锁</text>
+<text x="256" y="466" fill="#e33a36" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="5">DOOM LOCKDOWN</text>
+</svg>
