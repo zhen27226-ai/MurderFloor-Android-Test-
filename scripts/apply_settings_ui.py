@@ -131,10 +131,12 @@ func _open_settings() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 13)
 	scroll.add_child(rows)
+	_add_settings_section(rows, "01  /  操作控制", "LOOK · AIM · MOVEMENT")
 	_add_settings_slider(rows, "镜头灵敏度", "普通视角转动速度", 0.0007, 0.0045, 0.0001, Settings.mouse_sensitivity, "×", _set_camera_sensitivity)
 	_add_settings_slider(rows, "瞄准灵敏度", "开镜/瞄准时的视角速度", 0.0004, 0.0035, 0.0001, Settings.aim_sensitivity, "×", _set_aim_sensitivity)
 	_add_settings_slider(rows, "触控视角灵敏度", "右侧手指滑动转向速度", 0.4, 2.2, 0.05, Settings.touch_sensitivity, "×", _set_touch_sensitivity)
 	_add_settings_slider(rows, "移动摇杆灵敏度", "控制移动响应幅度", 0.5, 1.8, 0.05, Settings.joystick_sensitivity, "×", _set_joystick_sensitivity)
+	_add_settings_section(rows, "02  /  界面与音频", "INTERFACE · AUDIO")
 	_add_settings_slider(rows, "按键尺寸", "调整屏幕右侧操作按钮大小", 0.8, 1.35, 0.05, Settings.control_scale, "×", _set_control_scale)
 	_add_settings_slider(rows, "主音量", "游戏整体音量", 0.0, 1.0, 0.01, Settings.master_volume, "%", _set_master_volume)
 	var invert := CheckButton.new()
@@ -207,11 +209,40 @@ func _add_settings_slider(parent: VBoxContainer, heading: String, detail: String
 	slider.value = clampf(current, minimum, maximum)
 	slider.custom_minimum_size = Vector2(0, 28)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.12, 0.17, 0.17, 1)
+	track.set_corner_radius_all(4)
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = Color(0.86, 0.25, 0.18, 1)
+	grabber.set_corner_radius_all(8)
+	grabber.set_border_width_all(1)
+	grabber.border_color = Color(1.0, 0.58, 0.42, 1)
+	slider.add_theme_stylebox_override("slider", track)
+	slider.add_theme_stylebox_override("grabber_area", track)
+	slider.add_theme_stylebox_override("grabber", grabber)
+	slider.add_theme_stylebox_override("grabber_highlight", grabber)
 	slider.value_changed.connect(func(value: float):
 		value_label.text = "%.3f %s" % [value, suffix]
 		callback.call(value)
 	)
 	row.add_child(slider)
+
+func _add_settings_section(parent: VBoxContainer, heading: String, tag: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var title := Label.new()
+	title.text = heading
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color(0.88, 0.91, 0.86))
+	row.add_child(title)
+	var caption := Label.new()
+	caption.text = tag
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	caption.add_theme_font_size_override("font_size", 11)
+	caption.add_theme_color_override("font_color", Color(0.45, 0.56, 0.53))
+	row.add_child(caption)
+	parent.add_child(row)
 
 func _set_camera_sensitivity(value: float) -> void:
 	Settings.mouse_sensitivity = value
