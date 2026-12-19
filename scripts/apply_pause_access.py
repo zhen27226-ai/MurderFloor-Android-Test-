@@ -34,7 +34,7 @@ if "func _get_settings_safe_rect()" not in s:
     s += '''
 
 func _get_settings_safe_rect() -> Rect2:
-\tvar viewport_size := get_viewport_rect().size
+\tvar viewport_size := get_viewport().get_visible_rect().size
 \tvar safe_screen := DisplayServer.get_display_safe_area()
 \tvar window_pos := DisplayServer.window_get_position()
 \tvar window_size := DisplayServer.window_get_size()
@@ -49,14 +49,11 @@ func _get_settings_safe_rect() -> Rect2:
 '''
 # Replace the old fixed-centre sizing only when this exact block is present.
 old_panel = '''\tpanel.set_anchors_preset(Control.PRESET_CENTER)
-\tvar viewport_size := get_viewport().get_visible_rect().size
-\tvar panel_size := Vector2(minf(860.0, viewport_size.x - 36.0), minf(584.0, viewport_size.y - 28.0))
-\tpanel.position = -panel_size * 0.5
-\tpanel.custom_minimum_size = panel_size
-\tpanel.size = panel_size'''
+\tpanel.position = Vector2(-430, -292)
+\tpanel.custom_minimum_size = Vector2(860, 584)'''
 new_panel = '''\tpanel.set_anchors_preset(Control.PRESET_CENTER)
 \tvar safe_rect := _get_settings_safe_rect()
-\tvar viewport_size := get_viewport_rect().size
+\tvar viewport_size := get_viewport().get_visible_rect().size
 \tvar panel_size := Vector2(maxf(240.0, minf(860.0, safe_rect.size.x - 24.0)), maxf(180.0, minf(584.0, safe_rect.size.y - 20.0)))
 \tpanel.position = safe_rect.position + safe_rect.size * 0.5 - viewport_size * 0.5 - panel_size * 0.5
 \tpanel.custom_minimum_size = panel_size
@@ -79,7 +76,7 @@ if "func _get_pause_safe_rect()" not in p:
     if a < 0 or b < 0:
         raise RuntimeError("apply_pause_access: pause overlay _fit_panel anchor not found")
     replacement = '''func _get_pause_safe_rect() -> Rect2:
-\tvar viewport_size := get_viewport_rect().size
+\tvar viewport_size := get_viewport().get_visible_rect().size
 \tvar safe_screen := DisplayServer.get_display_safe_area()
 \tvar window_pos := DisplayServer.window_get_position()
 \tvar window_size := DisplayServer.window_get_size()
@@ -95,7 +92,7 @@ if "func _get_pause_safe_rect()" not in p:
 func _fit_panel() -> void:
 \tif not is_instance_valid(_panel):
 \t\treturn
-\tvar viewport_size := get_viewport_rect().size
+\tvar viewport_size := get_viewport().get_visible_rect().size
 \tvar safe_rect := _get_pause_safe_rect()
 \tvar size := Vector2(maxf(260.0, minf(700.0, safe_rect.size.x - 24.0)), maxf(220.0, minf(500.0, safe_rect.size.y - 20.0)))
 \t_panel.position = safe_rect.position + safe_rect.size * 0.5 - viewport_size * 0.5 - size * 0.5
@@ -169,7 +166,7 @@ if "func _get_touch_safe_rect()" not in h:
     h += '''
 
 func _get_touch_safe_rect() -> Rect2:
-\tvar viewport_size := get_viewport_rect().size
+\tvar viewport_size := get_viewport().get_visible_rect().size
 \tvar safe_screen := DisplayServer.get_display_safe_area()
 \tvar window_pos := DisplayServer.window_get_position()
 \tvar window_size := DisplayServer.window_get_size()
