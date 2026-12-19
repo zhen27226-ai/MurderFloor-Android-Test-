@@ -24,3 +24,36 @@ After upload, verify these log steps:
 - Apply branded intro and combat HUD polish: splash path points to murderfloor_splash.png.
 - Import project resources: no missing texture/import errors.
 - Export Android APK: output file exists and is uploaded as MurderFloor-Android-APK.
+
+
+## Exact filename casing
+
+GitHub Actions runs on Linux and paths are case-sensitive. The only accepted icon filename is
+`murderfloor_app_icon.png` (all lowercase). `Murderfloor_app_icon.png` is NOT accepted.
+
+If the file currently has the capital M, rename it with:
+
+```bash
+git mv branding/art/Murderfloor_app_icon.png branding/art/icon-temp.png
+git mv branding/art/icon-temp.png branding/art/murderfloor_app_icon.png
+```
+
+The temporary name makes a case-only rename register reliably on case-insensitive devices.
+
+Before pushing, verify:
+
+```bash
+git ls-files branding/art/
+```
+
+Expected image paths (exact case):
+
+- `branding/art/murderfloor_app_icon.png`
+- `branding/art/murderfloor_splash.png`
+
+## Image validation
+
+The workflow checks the PNG signature, IHDR dimensions, and PNG color type before copying.
+RGB (color type 2) and RGBA (color type 6) are accepted for the icon.
+The splash accepts RGB or RGBA at exactly 1920x1080 or 1536x864.
+No manual crop or alpha-channel removal is required. Keep the complete supplied composition.
