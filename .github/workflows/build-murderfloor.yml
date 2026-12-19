@@ -49,6 +49,38 @@ jobs:
         run: |
           python3 scripts/apply_visual_patch.py "$PROJECT_DIR"
 
+      - name: Validate supplied raster artwork filenames and PNG dimensions
+        run: |
+          set -e
+          if [ -e branding/art/Murderfloor_app_icon.png ] && [ ! -e branding/art/murderfloor_app_icon.png ]; then
+            echo "::error::Wrong filename case. Rename Murderfloor_app_icon.png to murderfloor_app_icon.png (all lowercase)."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import pathlib, struct, sys
+          specs = {
+              pathlib.Path("branding/art/murderfloor_app_icon.png"): {(1024, 1024)},
+              pathlib.Path("branding/art/murderfloor_splash.png"): {(1920, 1080), (1536, 864)},
+          }
+          for path, allowed_sizes in specs.items():
+              if not path.exists():
+                  print(f"::warning::Missing {path}; legacy fallback will be used where available")
+                  continue
+              data = path.read_bytes()
+              if len(data) < 29 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or data[12:16] != b"IHDR":
+                  print(f"::error file={path}::Not a valid PNG file")
+                  sys.exit(1)
+              width, height = struct.unpack(">II", data[16:24])
+              color_type = data[25]
+              if (width, height) not in allowed_sizes:
+                  print(f"::error file={path}::Unexpected dimensions {width}x{height}; expected {sorted(allowed_sizes)}")
+                  sys.exit(1)
+              if color_type not in (2, 6):
+                  print(f"::error file={path}::PNG must be RGB or RGBA (color type 2 or 6), got {color_type}")
+                  sys.exit(1)
+              print(f"Validated {path}: {width}x{height}, {'RGB' if color_type == 2 else 'RGBA'}")
+          PY
+
       - name: Install supplied raster branding assets
         run: |
           mkdir -p "$PROJECT_DIR/assets/textures"
