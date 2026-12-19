@@ -107,6 +107,9 @@ if "_install_sector07_backdrop()" not in l:
  l += '''
 
 func _install_sector07_backdrop() -> void:
+	var original_background := get_node_or_null("TitleBackground") as TextureRect
+	if original_background:
+		original_background.hide()
 	var image := TextureRect.new()
 	image.name = "Sector07DepthBackdrop"
 	image.texture = load("res://assets/textures/sector07_menu_backdrop.svg")
