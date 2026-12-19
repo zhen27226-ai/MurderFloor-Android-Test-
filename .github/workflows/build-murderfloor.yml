@@ -279,28 +279,20 @@ jobs:
             exit 1
           fi
 
-      - name: Launch main scene smoke test
+      - name: Launch main scene and inspect menu tree
         timeout-minutes: 5
         run: |
           set -o pipefail
           mkdir -p "$PROJECT_DIR/scripts"
           cp scripts/main_menu_smoke_test.gd "$PROJECT_DIR/scripts/main_menu_smoke_test.gd"
-
-          echo "=== Stage 1/2: launch configured main scene (90-second hard limit) ==="
-          timeout --signal=TERM --kill-after=10s 90s godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --audio-driver Dummy --path "$PROJECT_DIR" --quit-after 120 2>&1 | tee build/godot-main-scene-smoke.log
-          if grep -E "SCRIPT ERROR:|Parse Error:|Failed loading resource: res://|Invalid call\\.|Node not found:" build/godot-main-scene-smoke.log; then
-            echo "::error::Main scene startup smoke test reported script, scene, or resource errors."
-            exit 1
-          fi
-
-          echo "=== Stage 2/2: inspect visible main-menu node tree (90-second hard limit) ==="
-          timeout --signal=TERM --kill-after=10s 90s godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --audio-driver Dummy --path "$PROJECT_DIR" --script res://scripts/main_menu_smoke_test.gd --quit-after 120 2>&1 | tee build/godot-main-menu-tree-test.log
+          echo "=== Instantiate configured main scene and inspect menu (90-second hard limit) ==="
+          timeout --signal=TERM --kill-after=10s 90s godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --audio-driver Dummy --path "$PROJECT_DIR" --script res://scripts/main_menu_smoke_test.gd 2>&1 | tee build/godot-main-menu-tree-test.log
           grep -q "MAIN_MENU_SMOKE_OK:" build/godot-main-menu-tree-test.log
           if grep -E "MAIN_MENU_SMOKE_FAIL:|SCRIPT ERROR:|Parse Error:|Failed loading resource: res://|Invalid call\\.|Node not found:" build/godot-main-menu-tree-test.log; then
-            echo "::error::Main menu tree smoke test failed."
+            echo "::error::Main scene or menu tree smoke test failed."
             exit 1
           fi
-          echo "Main scene and visible menu tree smoke tests passed."
+          echo "Main scene and menu tree smoke test passed."
 
       - name: Verify imported Blender scene outputs
         run: |
