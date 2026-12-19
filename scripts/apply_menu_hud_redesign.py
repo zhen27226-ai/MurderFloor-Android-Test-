@@ -123,6 +123,14 @@ func _play_menu_tick() -> void:
 	player.finished.connect(player.queue_free)
 	player.play()
 '''
+# Ensure the newly authored responsive layout and backdrop are actually installed at startup.
+ready_anchor = "func _ready() -> void:\n\t_apply_doom_lockdown_frame()"
+ready_calls = "func _ready() -> void:\n\t_apply_doom_lockdown_frame()\n\t_apply_full_bleed_command_layout()\n\t_install_sector07_backdrop()"
+if ready_anchor in l:
+    l = l.replace(ready_anchor, ready_calls, 1)
+elif ready_calls not in l:
+    raise RuntimeError("apply_menu_hud_redesign: menu _ready startup anchor not found")
+
 layout.write_text(l,encoding="utf-8")
 
 # Install a full-bleed vector city backdrop with depth planes, haze, scan lines and moving sweep.
