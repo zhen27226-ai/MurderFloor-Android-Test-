@@ -60,6 +60,22 @@ new_panel = '''\tpanel.set_anchors_preset(Control.PRESET_CENTER)
 \tpanel.size = panel_size'''
 s = replace_once(s, old_panel, new_panel, "menu settings safe-area panel sizing") if old_panel in s else s
 
+# Refit the menu settings panel when the phone rotates or the viewport changes.
+if "overlay.resized.connect(_fit_settings_panel.bind" not in s:
+    s = s.replace("\\toverlay.add_child(panel)\\n", "\\toverlay.add_child(panel)\\n\\tif not overlay.resized.is_connected(_fit_settings_panel.bind(overlay, panel)):\\n\\t\\toverlay.resized.connect(_fit_settings_panel.bind(overlay, panel))\\n", 1)
+if "func _fit_settings_panel(" not in s:
+    s += '''
+
+func _fit_settings_panel(overlay: Control, panel: PanelContainer) -> void:
+\tif not is_instance_valid(overlay) or not is_instance_valid(panel):
+\t\treturn
+\tvar safe_rect := _get_settings_safe_rect()
+\tvar viewport_size := get_viewport().get_visible_rect().size
+\tvar panel_size := Vector2(maxf(240.0, minf(860.0, safe_rect.size.x - 24.0)), maxf(180.0, minf(584.0, safe_rect.size.y - 20.0)))
+\tpanel.position = safe_rect.position + safe_rect.size * 0.5 - viewport_size * 0.5 - panel_size * 0.5
+\tpanel.custom_minimum_size = panel_size
+\tpanel.size = panel_size
+'''
 menu.write_text(s, encoding="utf-8")
 
 
