@@ -13,6 +13,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -184,9 +185,13 @@ jobs:
           cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/4.0.2.stable/"
 
       - name: Install official Blender 3.6 LTS for Godot 3D asset import
+        timeout-minutes: 8
         run: |
-          wget -q https://download.blender.org/release/Blender3.6/blender-3.6.21-linux-x64.tar.xz -O blender.tar.xz
-          tar -xf blender.tar.xz -C "$RUNNER_TEMP"
+          set -euo pipefail
+          echo "Downloading official Blender archive..."
+          timeout 5m wget --timeout=30 --tries=3 https://download.blender.org/release/Blender3.6/blender-3.6.21-linux-x64.tar.xz -O blender.tar.xz
+          echo "Extracting Blender archive..."
+          timeout 2m tar -xf blender.tar.xz -C "$RUNNER_TEMP"
           BLENDER_DIR="$RUNNER_TEMP/blender-3.6.21-linux-x64"
           BLENDER_BIN="$BLENDER_DIR/blender"
           test -x "$BLENDER_BIN"
@@ -194,9 +199,11 @@ jobs:
           echo "BLENDER_DIR=$BLENDER_DIR" >> "$GITHUB_ENV"
 
       - name: Install SVG compatibility converter
+        timeout-minutes: 8
         run: |
-          sudo apt-get update
-          sudo apt-get install -y librsvg2-bin
+          set -euo pipefail
+          timeout 4m sudo apt-get update
+          timeout 3m sudo apt-get install -y librsvg2-bin
           rsvg-convert --version
 
       - name: Configure Godot Android export
