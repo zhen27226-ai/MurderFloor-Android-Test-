@@ -107,12 +107,12 @@ func save_settings() -> void:
 func _apply_audio() -> void:
 	var master := AudioServer.get_bus_index("Master")
 	if master >= 0:
-		AudioServer.set_bus_volume_linear(master, clampf(master_volume, 0.0, 1.0))
+		AudioServer.set_bus_volume_db(master, linear_to_db(maxf(master_volume, 0.0001)))
 		AudioServer.set_bus_mute(master, master_volume <= 0.001)
 
 	var sfx := AudioServer.get_bus_index("SFX")
 	if sfx >= 0:
-		AudioServer.set_bus_volume_linear(sfx, clampf(sfx_volume, 0.0, 1.0))
+		AudioServer.set_bus_volume_db(sfx, linear_to_db(maxf(sfx_volume, 0.0001)))
 		AudioServer.set_bus_mute(sfx, sfx_volume <= 0.001)
 """, encoding="utf-8")
 
