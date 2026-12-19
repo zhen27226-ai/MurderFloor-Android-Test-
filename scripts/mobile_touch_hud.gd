@@ -43,6 +43,10 @@ func _ready() -> void:
 	_root.resized.connect(_layout_controls)
 	_layout_controls()
 	_add_pause_button()
+	_add_touch_zone_hints()
+	var pause_layer := preload("res://src/ui/pause_overlay.gd").new()
+	pause_layer.name = "PauseOverlay"
+	add_child(pause_layer)
 
 func _layout_controls() -> void:
 	if not is_instance_valid(_root):
@@ -147,8 +151,9 @@ func _add_pause_button() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		button.pressed.connect(func():
-			if GameManager.game_status == GameManager.GameStatus.RUNNING:
-				GameManager.toggle_pause()
+			var overlay := get_node_or_null("PauseOverlay")
+			if overlay:
+				overlay.open_pause()
 		)
 		_root.add_child(button)
 	button.anchor_left = 1.0
@@ -163,3 +168,30 @@ func _add_pause_button() -> void:
 	button.add_theme_color_override("font_color", Color(0.95, 0.95, 0.90, 1))
 	button.add_theme_stylebox_override("normal", _style(Color(0.025, 0.045, 0.05, 0.88), Color(0.65, 0.72, 0.67, 0.9), 8, 2))
 	button.add_theme_stylebox_override("pressed", _style(Color(0.35, 0.10, 0.08, 0.96), Color(0.95, 0.35, 0.25, 1), 8, 3))
+
+
+func _add_touch_zone_hints() -> void:
+	var hint := Label.new()
+	hint.name = "TouchZoneHint"
+	hint.text = "左侧按住并拖动：移动     ·     右侧滑动：转动视角"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.anchor_left = 0.5
+	hint.anchor_right = 0.5
+	hint.anchor_top = 0.0
+	hint.anchor_bottom = 0.0
+	hint.offset_left = -230
+	hint.offset_right = 230
+	hint.offset_top = 18
+	hint.offset_bottom = 48
+	hint.add_theme_font_size_override("font_size", 13)
+	hint.add_theme_color_override("font_color", Color(0.88, 0.92, 0.88, 0.76))
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(hint)
+	var timer := get_tree().create_timer(6.0)
+	timer.timeout.connect(func():
+		if is_instance_valid(hint):
+			var tween := create_tween()
+			tween.tween_property(hint, "modulate:a", 0.0, 0.8)
+			tween.tween_callback(hint.queue_free)
+	)
