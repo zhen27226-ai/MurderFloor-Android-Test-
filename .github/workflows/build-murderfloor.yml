@@ -69,24 +69,18 @@ jobs:
 
       - name: Enable Android texture compression
         run: |
-          if grep -q '^\[rendering\]
-      - name: Export Android APK
-        run: |
-          mkdir -p build
-          godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --path "$PROJECT_DIR" --export-debug "Android" "$GITHUB_WORKSPACE/build/MurderFloor.apk"
-          test -s "$GITHUB_WORKSPACE/build/MurderFloor.apk"
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: MurderFloor-Android-APK
-          path: build/MurderFloor.apk
-          if-no-files-found: error
- "$PROJECT_DIR/project.godot"; then
-            sed -i '/^\[rendering\]$/a textures/vram_compression/import_etc2_astc=true' "$PROJECT_DIR/project.godot"
-          else
-            printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> "$PROJECT_DIR/project.godot"
-          fi
+          python3 - "$PROJECT_DIR/project.godot" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text()
+          key = "textures/vram_compression/import_etc2_astc=true"
+          if key not in s:
+              if "[rendering]" in s:
+                  s = s.replace("[rendering]", "[rendering]\n" + key, 1)
+              else:
+                  s += "\n[rendering]\n" + key + "\n"
+              p.write_text(s)
+          PY
 
       - name: Import project resources
         run: |
@@ -94,7 +88,7 @@ jobs:
 
       - name: Export Android APK
         run: |
-          mkdir -p build
+          mkdir -p "$GITHUB_WORKSPACE/build"
           godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --path "$PROJECT_DIR" --export-debug "Android" "$GITHUB_WORKSPACE/build/MurderFloor.apk"
           test -s "$GITHUB_WORKSPACE/build/MurderFloor.apk"
 
