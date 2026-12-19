@@ -290,3 +290,62 @@ p = p.replace(
 )
 player.write_text(p, encoding="utf-8")
 print("Installed persistent player settings and in-game settings UI")
+
+# Build a restrained, layered quarantine-command backdrop around the main menu.
+layout = root / "src/ui/menu_layout.gd"
+layout_source = layout.read_text(encoding="utf-8")
+layout_source = layout_source.replace(
+    "\t_apply_doom_lockdown_frame()",
+    "\t_apply_doom_lockdown_frame()\n\t_build_doom_lockdown_backdrop()",
+    1
+)
+if "func _build_doom_lockdown_backdrop()" not in layout_source:
+    layout_source += """
+
+func _build_doom_lockdown_backdrop() -> void:
+	var background := get_node_or_null("TitleBackground") as TextureRect
+	if background:
+		background.modulate = Color(0.20, 0.25, 0.25, 1.0)
+	var layer := Control.new()
+	layer.name = "DoomLockdownBackdrop"
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	move_child(layer, 1)
+	var rail := ColorRect.new()
+	rail.position = Vector2(48, 54)
+	rail.size = Vector2(3, 142)
+	rail.color = Color(0.78, 0.18, 0.14, 0.95)
+	layer.add_child(rail)
+	_add_menu_label(layer, "BIOHAZARD RESPONSE DIVISION", Vector2(66, 54), Vector2(300, 24), 13, Color(0.78, 0.84, 0.80, 1))
+	_add_menu_label(layer, "城市隔离区  /  SECTOR 07", Vector2(66, 88), Vector2(310, 34), 19, Color(0.94, 0.94, 0.86, 1))
+	_add_menu_label(layer, "OPERATION: LAST LIGHT", Vector2(66, 132), Vector2(300, 24), 12, Color(0.78, 0.28, 0.22, 1))
+	var top_line := ColorRect.new()
+	top_line.position = Vector2(48, 214)
+	top_line.size = Vector2(250, 1)
+	top_line.color = Color(0.42, 0.50, 0.48, 0.48)
+	layer.add_child(top_line)
+	_add_menu_label(layer, "CONTAINMENT STATUS", Vector2(48, 236), Vector2(250, 20), 11, Color(0.54, 0.64, 0.61, 1))
+	_add_menu_label(layer, "BREACHED", Vector2(48, 262), Vector2(250, 32), 22, Color(0.88, 0.27, 0.20, 1))
+	_add_menu_label(layer, "所有幸存者请立即前往撤离点。", Vector2(48, 306), Vector2(250, 46), 13, Color(0.66, 0.72, 0.68, 1))
+	var bottom_line := ColorRect.new()
+	bottom_line.position = Vector2(48, 1)
+	bottom_line.anchor_top = 1.0
+	bottom_line.anchor_bottom = 1.0
+	bottom_line.size = Vector2(270, 1)
+	bottom_line.color = Color(0.42, 0.50, 0.48, 0.42)
+	layer.add_child(bottom_line)
+	_add_menu_label(layer, "DOOM LOCKDOWN  /  FIELD OPERATIONS", Vector2(48, -42), Vector2(350, 24), 10, Color(0.46, 0.54, 0.52, 1), true)
+
+func _add_menu_label(parent: Control, value: String, at: Vector2, dimensions: Vector2, font_size: int, tint: Color, bottom: bool = false) -> void:
+	var label := Label.new()
+	label.text = value
+	label.position = at
+	label.size = dimensions
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", tint)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	parent.add_child(label)
+"""
+layout.write_text(layout_source, encoding="utf-8")
+
