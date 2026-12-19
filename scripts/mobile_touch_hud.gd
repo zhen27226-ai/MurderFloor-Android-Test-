@@ -157,15 +157,19 @@ func _add_pause_button() -> void:
 				overlay.open_pause()
 		)
 		_root.add_child(button)
+	var pause_size := maxf(64.0, 76.0 * _ui_scale)
+	var safe_right := 28.0
+	var safe_top := 28.0
 	button.anchor_left = 1.0
 	button.anchor_right = 1.0
 	button.anchor_top = 0.0
 	button.anchor_bottom = 0.0
-	button.offset_left = -82.0 * _ui_scale
-	button.offset_right = -22.0 * _ui_scale
-	button.offset_top = 20.0 * _ui_scale
-	button.offset_bottom = 80.0 * _ui_scale
-	button.add_theme_font_size_override("font_size", int(25 * _ui_scale))
+	button.offset_left = -safe_right - pause_size
+	button.offset_right = -safe_right
+	button.offset_top = safe_top
+	button.offset_bottom = safe_top + pause_size
+	button.custom_minimum_size = Vector2(pause_size, pause_size)
+	button.add_theme_font_size_override("font_size", int(maxf(26.0, 31.0 * _ui_scale)))
 	button.add_theme_color_override("font_color", Color(0.95, 0.95, 0.90, 1))
 	button.add_theme_stylebox_override("normal", _style(Color(0.025, 0.045, 0.05, 0.88), Color(0.65, 0.72, 0.67, 0.9), 8, 2))
 	button.add_theme_stylebox_override("pressed", _style(Color(0.35, 0.10, 0.08, 0.96), Color(0.95, 0.35, 0.25, 1), 8, 3))
