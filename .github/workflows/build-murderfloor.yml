@@ -45,8 +45,8 @@ jobs:
               if next_section < 0:
                   next_section = len(s)
               section = s[start:next_section]
-              if re.search(r"(?m)^config/icon\\s*=", section):
-                  section = re.sub(r"(?m)^config/icon\\s*=.*$", 'config/icon="res://icon.svg"', section)
+              if re.search(r"(?m)^config/icon\s*=", section):
+                  section = re.sub(r"(?m)^config/icon\s*=.*$", 'config/icon="res://icon.svg"', section)
               else:
                   section = section.replace("[application]", '[application]\nconfig/icon="res://icon.svg"', 1)
               s = s[:start] + section + s[next_section:]
