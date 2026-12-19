@@ -203,7 +203,7 @@ func _open_settings() -> void:
 	_add_settings_section(rows, "02  /  界面与音频", "INTERFACE · AUDIO")
 	_add_settings_slider(rows, "按键尺寸", "调整屏幕右侧操作按钮大小", 0.8, 1.35, 0.05, Settings.control_scale, "×", _set_control_scale)
 	_add_settings_slider(rows, "主音量", "游戏整体音量", 0.0, 1.0, 0.01, Settings.master_volume, "%", _set_master_volume)
-\t_add_settings_slider(rows, "音效音量", "枪声、脚步与环境音效", 0.0, 1.0, 0.01, Settings.sfx_volume, "%", _set_sfx_volume)
+	_add_settings_slider(rows, "音效音量", "枪声、脚步与环境音效", 0.0, 1.0, 0.01, Settings.sfx_volume, "%", _set_sfx_volume)
 	var invert := CheckButton.new()
 	invert.text = "反转 Y 轴视角"
 	invert.button_pressed = Settings.invert_y
@@ -224,6 +224,7 @@ func _open_settings() -> void:
 		Settings.joystick_sensitivity = 1.0
 		Settings.invert_y = false
 		Settings.master_volume = 0.85
+		Settings.sfx_volume = 0.80
 		Settings.control_scale = 1.0
 		Settings.save_settings()
 		overlay.queue_free()
@@ -331,6 +332,10 @@ func _set_control_scale(value: float) -> void:
 
 func _set_master_volume(value: float) -> void:
 	Settings.master_volume = value
+	Settings.save_settings()
+
+func _set_sfx_volume(value: float) -> void:
+	Settings.sfx_volume = value
 	Settings.save_settings()
 
 func _set_invert_y(value: bool) -> void:
