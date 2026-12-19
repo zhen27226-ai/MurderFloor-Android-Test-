@@ -198,11 +198,12 @@ func _open_settings() -> void:
 	_add_settings_section(rows, "01  /  操作控制", "LOOK · AIM · MOVEMENT")
 	_add_settings_slider(rows, "镜头灵敏度", "普通视角转动速度", 0.0007, 0.0045, 0.0001, Settings.mouse_sensitivity, "×", _set_camera_sensitivity)
 	_add_settings_slider(rows, "瞄准灵敏度", "开镜/瞄准时的视角速度", 0.0004, 0.0035, 0.0001, Settings.aim_sensitivity, "×", _set_aim_sensitivity)
-	_add_settings_slider(rows, "触控视角灵敏度", "右侧手指滑动转向速度", 0.4, 2.2, 0.05, Settings.touch_sensitivity, "×", _set_touch_sensitivity)
+	_add_settings_slider(rows, "触控视角灵敏度", "右侧手指滑动转向速度", 0.4, 2.0, 0.05, Settings.touch_sensitivity, "×", _set_touch_sensitivity)
 	_add_settings_slider(rows, "移动摇杆灵敏度", "控制移动响应幅度", 0.5, 1.8, 0.05, Settings.joystick_sensitivity, "×", _set_joystick_sensitivity)
 	_add_settings_section(rows, "02  /  界面与音频", "INTERFACE · AUDIO")
 	_add_settings_slider(rows, "按键尺寸", "调整屏幕右侧操作按钮大小", 0.8, 1.35, 0.05, Settings.control_scale, "×", _set_control_scale)
 	_add_settings_slider(rows, "主音量", "游戏整体音量", 0.0, 1.0, 0.01, Settings.master_volume, "%", _set_master_volume)
+\t_add_settings_slider(rows, "音效音量", "枪声、脚步与环境音效", 0.0, 1.0, 0.01, Settings.sfx_volume, "%", _set_sfx_volume)
 	var invert := CheckButton.new()
 	invert.text = "反转 Y 轴视角"
 	invert.button_pressed = Settings.invert_y
