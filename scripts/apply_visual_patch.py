@@ -100,6 +100,23 @@ func _show_doom_lockdown_splash() -> void:
 
 patch("src/main.gd", main_patch)
 
+# Install the approved horizontal brand logo and use it in the menu header.
+logo_source = pathlib.Path(__file__).resolve().parent.parent / "branding" / "logo.svg"
+logo_target = root / "assets" / "textures" / "doom_lockdown_logo.svg"
+logo_target.parent.mkdir(parents=True, exist_ok=True)
+if logo_source.exists():
+    logo_target.write_text(logo_source.read_text(encoding="utf-8"), encoding="utf-8")
+    main_script = root / "src" / "main.gd"
+    main_text = main_script.read_text(encoding="utf-8")
+    main_text = main_text.replace(
+        'preload("res://assets/textures/murder_floor_logo.png")',
+        'preload("res://assets/textures/doom_lockdown_logo.svg")'
+    )
+    main_script.write_text(main_text, encoding="utf-8")
+    print("Installed approved DOOM LOCKDOWN SVG logo")
+else:
+    raise SystemExit("Missing branding/logo.svg")
+
 def health_patch(s):
     if "DOOM LOCKDOWN health treatment" in s:
         return s
