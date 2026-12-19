@@ -45,6 +45,8 @@ func _apply_full_bleed_command_layout() -> void:
 	var viewport := get_viewport_rect().size
 	var hbox := get_node_or_null("HBoxContainer") as HBoxContainer
 	if hbox:
+		hbox.offset_top = 18.0
+		hbox.offset_bottom = -18.0
 		var left_spacer := hbox.get_node_or_null("Spacer") as Control
 		var right_spacer := hbox.get_node_or_null("Spacer2") as Control
 		var panel := hbox.get_node_or_null("MenuPanel") as PanelContainer
