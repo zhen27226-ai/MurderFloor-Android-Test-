@@ -54,8 +54,6 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(target):
 		nav_agent.target_position = target.global_position
-	# Keep NavigationAgent3D synchronized once per physics frame.
-	nav_agent.get_next_path_position()
 
 func hit(hit_info: HitInfo) -> void:
 	if not alive or health == null:
