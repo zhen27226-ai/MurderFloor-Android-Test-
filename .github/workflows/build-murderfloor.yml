@@ -172,6 +172,12 @@ jobs:
           unzip -q templates.tpz -d templates
           cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/4.0.2.stable/"
 
+      - name: Install Blender for Godot 3D asset import
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+
       - name: Configure Godot Android export
         run: |
           mkdir -p "$HOME/.config/godot" "$HOME/.android" build
@@ -183,6 +189,7 @@ jobs:
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
+          filesystem/import/blender/blender_path = "/usr/bin/blender"
           EOF
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
