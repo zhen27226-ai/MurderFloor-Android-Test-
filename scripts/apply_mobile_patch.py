@@ -51,7 +51,7 @@ touch_block = """
 # Touch input must run before Control GUI filtering. HUD buttons use STOP,
 # so _unhandled_input misses swipes that begin over those controls.
 import re
-source, _touch_handler_count = re.subn(r"func _unhandled_input\\(([^)]*)\\)", r"func _input(\\1)", source, count=1)
+source, _touch_handler_count = re.subn(r"func _unhandled_input\(([^)]*)\)", r"func _input(\1)", source, count=1)
 if _touch_handler_count != 1:
     raise SystemExit("Could not promote player touch handler to _input")
 
