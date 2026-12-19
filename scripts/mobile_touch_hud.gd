@@ -59,6 +59,7 @@ func _layout_controls() -> void:
 	_add_button("手雷", "grenade", 294, 148, Vector2(92, 92), 19, Color(0.25, 0.20, 0.08, 0.94), Color(0.90, 0.72, 0.34, 1))
 	_add_button("跳跃", "jump", 398, 42, Vector2(92, 92), 19, Color(0.08, 0.19, 0.22, 0.92), Color(0.40, 0.82, 0.78, 1))
 	_add_button("切枪", "equip_next_weapon", 398, 148, Vector2(92, 92), 19, Color(0.08, 0.19, 0.22, 0.92), Color(0.40, 0.82, 0.78, 1))
+	_add_pause_button()
 
 func _add_button(label_text: String, action: String, right_margin: float, bottom_margin: float, button_size: Vector2, font_size: int, fill: Color, edge: Color) -> void:
 	var button := _root.get_node_or_null(action) as Button
