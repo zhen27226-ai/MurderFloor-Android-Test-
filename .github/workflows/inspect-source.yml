@@ -1,0 +1,33 @@
+name: Inspect Murder Floor source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source files for review
+        run: |
+          mkdir -p inspect
+          unzip -q MurderFloor_Android_Build_Test.zip -d extracted
+          find extracted -type f \\( -name '*.gd' -o -name '*.tscn' -o -name '*.tres' -o -name 'project.godot' -o -name '*.gdshader' \\) -print0 | while IFS= read -r -d '' f; do
+            rel="${f#extracted/}"
+            mkdir -p "inspect/$(dirname "$rel")"
+            cp "$f" "inspect/$rel"
+          done
+          find inspect -type f | sort > inspect/FILE_INDEX.txt
+          cd inspect
+          zip -qr ../MurderFloor-source-inspection.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MurderFloor-Source-Inspection
+          path: MurderFloor-source-inspection.zip
+          if-no-files-found: error
