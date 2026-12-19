@@ -29,6 +29,10 @@ jobs:
         run: |
           python3 scripts/apply_mobile_patch.py "$PROJECT_DIR"
 
+      - name: Apply branded intro and combat HUD polish
+        run: |
+          python3 scripts/apply_visual_patch.py "$PROJECT_DIR"
+
       - name: Install game icon at project root
         run: |
           test -s branding/app-icon.svg
