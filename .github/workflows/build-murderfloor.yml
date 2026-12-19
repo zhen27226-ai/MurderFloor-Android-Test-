@@ -49,6 +49,10 @@ jobs:
         run: |
           python3 scripts/apply_visual_patch.py "$PROJECT_DIR"
 
+      - name: Repair detached rigid-body zombie head scene
+        run: |
+          python3 scripts/repair_zombie_head_rb.py "$PROJECT_DIR"
+
       - name: Validate supplied raster artwork filenames and PNG dimensions
         run: |
           set -e
