@@ -33,7 +33,7 @@ touch_block = """
 			if event.position.x < screen_size.x * 0.50 and _move_touch_index == -1:
 				_move_touch_index = event.index
 				_mobile_hud.begin_move(event.position)
-			elif _look_touch_index == -1:
+			elif event.position.x >= screen_size.x * 0.50 and _look_touch_index == -1:
 				_look_touch_index = event.index
 		else:
 			if event.index == _move_touch_index:
