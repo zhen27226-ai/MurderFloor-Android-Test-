@@ -271,6 +271,17 @@ menu.write_text(source, encoding="utf-8")
 # The mobile control layout reads its scale from the persistent settings.
 hud = root / "src/ui/mobile_touch_hud.gd"
 h = hud.read_text(encoding="utf-8")
+if "func _process(_delta: float) -> void:" not in h:
+    h = h.replace(
+        "func _layout_controls() -> void:",
+        """func _process(_delta: float) -> void:
+	var desired := clampf(minf(_root.size.x / 1536.0, _root.size.y / 720.0) * Settings.control_scale, 0.68, 1.45)
+	if absf(desired - _ui_scale) > 0.001:
+		_layout_controls()
+
+func _layout_controls() -> void:""",
+        1
+    )
 h = h.replace(
     'clampf(minf(_root.size.x / 1536.0, _root.size.y / 720.0), 0.72, 1.18)',
     'clampf(minf(_root.size.x / 1536.0, _root.size.y / 720.0) * Settings.control_scale, 0.68, 1.45)'
@@ -310,6 +321,11 @@ func _build_doom_lockdown_backdrop() -> void:
 	layer.name = "DoomLockdownBackdrop"
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wash := ColorRect.new()
+	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wash.color = Color(0.012, 0.022, 0.026, 0.72)
+	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(wash)
 	add_child(layer)
 	move_child(layer, 1)
 	var rail := ColorRect.new()
@@ -342,6 +358,13 @@ func _add_menu_label(parent: Control, value: String, at: Vector2, dimensions: Ve
 	label.text = value
 	label.position = at
 	label.size = dimensions
+	if bottom:
+		label.anchor_top = 1.0
+		label.anchor_bottom = 1.0
+		label.offset_left = at.x
+		label.offset_right = at.x + dimensions.x
+		label.offset_top = at.y
+		label.offset_bottom = at.y + dimensions.y
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", tint)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
