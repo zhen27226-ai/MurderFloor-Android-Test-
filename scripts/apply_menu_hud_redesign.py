@@ -15,15 +15,24 @@ settings.write_text(s,encoding="utf-8")
 
 # Route scene-authored sound players to the independent SFX bus.
 for scene in root.rglob("*.tscn"):
- text=scene.read_text(encoding="utf-8")
- chunks=re.split(r'(?=\\[node )',text)
+ lines=scene.read_text(encoding="utf-8").splitlines()
+ out=[]
+ i=0
  changed=False
- for i,chunk in enumerate(chunks):
-  if re.match(r'\\[node .*type="AudioStreamPlayer(?:2D|3D)?"',chunk) and "bus =" not in chunk.split("\n\n",1)[0]:
-   line_end=chunk.find("\\n")
-   chunks[i]=chunk[:line_end+1]+'bus = "SFX"\\n'+chunk[line_end+1:]
-   changed=True
- if changed: scene.write_text("".join(chunks),encoding="utf-8")
+ while i < len(lines):
+  line=lines[i]
+  out.append(line)
+  if line.startswith("[node ") and 'type="AudioStreamPlayer' in line:
+   j=i+1
+   while j < len(lines) and not lines[j].startswith("[node "):
+    j+=1
+   block=lines[i+1:j]
+   if not any(x.startswith("bus =") for x in block):
+    out.append('bus = "SFX"')
+    changed=True
+  i+=1
+ if changed:
+  scene.write_text("\n".join(out)+"\n",encoding="utf-8")
 
 # Replace the centered opaque slab with a full-bleed layered command-screen layout.
 layout=root/"src/ui/menu_layout.gd"
@@ -49,13 +58,13 @@ func _apply_full_bleed_command_layout() -> void:
 			panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			panel.size_flags_stretch_ratio = 1.0
 			panel.custom_minimum_size = Vector2(420, 0)
-		var transparent := StyleBoxFlat.new()
-		transparent.bg_color = Color(0.018, 0.028, 0.031, 0.36)
-		transparent.border_color = Color(0.35, 0.44, 0.41, 0.50)
-		transparent.set_border_width_all(1)
-		transparent.border_width_left = 2
-		transparent.set_corner_radius_all(3)
-		panel.add_theme_stylebox_override("panel", transparent)
+			var transparent := StyleBoxFlat.new()
+			transparent.bg_color = Color(0.018, 0.028, 0.031, 0.36)
+			transparent.border_color = Color(0.35, 0.44, 0.41, 0.50)
+			transparent.set_border_width_all(1)
+			transparent.border_width_left = 2
+			transparent.set_corner_radius_all(3)
+			panel.add_theme_stylebox_override("panel", transparent)
 	var logo := get_node_or_null("HBoxContainer/MenuPanel/MarginContainer/VBoxContainer/Logo") as TextureRect
 	if logo:
 		logo.custom_minimum_size = Vector2(0, minf(112.0, viewport.y * 0.22))
