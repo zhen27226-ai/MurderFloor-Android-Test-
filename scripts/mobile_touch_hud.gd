@@ -42,6 +42,7 @@ func _ready() -> void:
 	_pad.add_child(_hint)
 	_root.resized.connect(_layout_controls)
 	_layout_controls()
+	_add_pause_button()
 
 func _layout_controls() -> void:
 	if not is_instance_valid(_root):
@@ -135,3 +136,30 @@ func _release_action(action: String) -> void:
 func _exit_tree() -> void:
 	for action in ["shoot", "aim", "reload", "sprint", "grenade", "jump", "equip_next_weapon"]:
 		Input.action_release(action)
+
+
+func _add_pause_button() -> void:
+	var button := _root.get_node_or_null("pause_action") as Button
+	if button == null:
+		button = Button.new()
+		button.name = "pause_action"
+		button.text = "Ⅱ"
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.pressed.connect(func():
+			if GameManager.game_status == GameManager.GameStatus.RUNNING:
+				GameManager.toggle_pause()
+		)
+		_root.add_child(button)
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.anchor_top = 0.0
+	button.anchor_bottom = 0.0
+	button.offset_left = -82.0 * _ui_scale
+	button.offset_right = -22.0 * _ui_scale
+	button.offset_top = 20.0 * _ui_scale
+	button.offset_bottom = 80.0 * _ui_scale
+	button.add_theme_font_size_override("font_size", int(25 * _ui_scale))
+	button.add_theme_color_override("font_color", Color(0.95, 0.95, 0.90, 1))
+	button.add_theme_stylebox_override("normal", _style(Color(0.025, 0.045, 0.05, 0.88), Color(0.65, 0.72, 0.67, 0.9), 8, 2))
+	button.add_theme_stylebox_override("pressed", _style(Color(0.35, 0.10, 0.08, 0.96), Color(0.95, 0.35, 0.25, 1), 8, 3))
