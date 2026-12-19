@@ -19,15 +19,23 @@ func _run_main_menu_smoke_test() -> void:
 	print("MAIN_MENU_SMOKE_STAGE: waiting for scene ready frames")
 	await process_frame
 	await process_frame
-	print("MAIN_MENU_SMOKE_STAGE: inspecting menu nodes")
+	print("MAIN_MENU_SMOKE_STAGE: waiting through previous intro duration")
+	await create_timer(3.2).timeout
+	print("MAIN_MENU_SMOKE_STAGE: inspecting menu after startup")
+
+	var intro := main.get_node_or_null("UI/DoomLockdownIntro")
+	if intro != null:
+		push_error("MAIN_MENU_SMOKE_FAIL: startup overlay is still present after 3.2 seconds")
+		await _finish_smoke_test(1, main, packed)
+		return
 
 	var layout := main.get_node_or_null("UI/MenuLayout") as Control
 	if layout == null:
 		push_error("MAIN_MENU_SMOKE_FAIL: UI/MenuLayout was not created")
 		await _finish_smoke_test(1, main, packed)
 		return
-	if not layout.visible:
-		push_error("MAIN_MENU_SMOKE_FAIL: menu layout is hidden")
+	if not layout.is_visible_in_tree():
+		push_error("MAIN_MENU_SMOKE_FAIL: menu layout is not visible in the scene tree")
 		await _finish_smoke_test(1, main, packed)
 		return
 
@@ -43,7 +51,7 @@ func _run_main_menu_smoke_test() -> void:
 		push_error("MAIN_MENU_SMOKE_FAIL: main menu panel is missing or hidden")
 		await _finish_smoke_test(1, main, packed)
 		return
-	if start_button == null or not start_button.visible:
+	if start_button == null or not start_button.is_visible_in_tree():
 		push_error("MAIN_MENU_SMOKE_FAIL: start button is missing or hidden")
 		await _finish_smoke_test(1, main, packed)
 		return
@@ -54,8 +62,20 @@ func _run_main_menu_smoke_test() -> void:
 		await _finish_smoke_test(1, main, packed)
 		return
 
-	print("MAIN_MENU_SMOKE_STAGE: all required menu nodes visible")
-	print("MAIN_MENU_SMOKE_OK: layout, content, main panel, start button, and backdrop are present and visible")
+	var viewport_rect := main.get_viewport().get_visible_rect()
+	var menu_rect := layout.get_global_rect()
+	var button_rect := start_button.get_global_rect()
+	if menu_rect.size.x <= 0.0 or menu_rect.size.y <= 0.0 or not viewport_rect.intersects(menu_rect):
+		push_error("MAIN_MENU_SMOKE_FAIL: menu layout has no visible area inside the viewport")
+		await _finish_smoke_test(1, main, packed)
+		return
+	if button_rect.size.x <= 0.0 or button_rect.size.y <= 0.0 or not viewport_rect.intersects(button_rect):
+		push_error("MAIN_MENU_SMOKE_FAIL: start button has no visible area inside the viewport")
+		await _finish_smoke_test(1, main, packed)
+		return
+
+	print("MAIN_MENU_SMOKE_STAGE: menu and start button occupy the viewport after intro duration")
+	print("MAIN_MENU_SMOKE_OK: intro overlay absent; layout, content, main panel, start button, and backdrop remain visible")
 	await _finish_smoke_test(0, main, packed)
 
 func _finish_smoke_test(exit_code: int, main_node: Node, packed_scene: PackedScene) -> void:
