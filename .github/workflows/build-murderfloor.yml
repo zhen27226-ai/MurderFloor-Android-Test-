@@ -52,14 +52,14 @@ jobs:
               s = s[:start] + section + s[next_section:]
           # Keep the Godot project title and Android app label aligned with the new brand.
           start = s.index("[application]")
-          next_section = s.find("\\n[", start + 1)
+          next_section = s.find("\n[", start + 1)
           if next_section < 0:
               next_section = len(s)
           section = s[start:next_section]
-          if re.search(r"(?m)^config/name\\s*=", section):
-              section = re.sub(r"(?m)^config/name\\s*=.*$", 'config/name="末日封锁"', section)
+          if re.search(r"(?m)^config/name\s*=", section):
+              section = re.sub(r"(?m)^config/name\s*=.*$", 'config/name="末日封锁"', section)
           else:
-              section = section.replace("[application]", '[application]\\nconfig/name="末日封锁"', 1)
+              section = section.replace("[application]", '[application]\nconfig/name="末日封锁"', 1)
           s = s[:start] + section + s[next_section:]
           p.write_text(s, encoding="utf-8")
           print("Installed res://icon.svg and set application/config/icon + app name")
