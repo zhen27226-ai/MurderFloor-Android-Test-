@@ -29,6 +29,10 @@ jobs:
         run: |
           python3 scripts/apply_mobile_patch.py "$PROJECT_DIR"
 
+      - name: Apply persistent settings UI
+        run: |
+          python3 scripts/apply_settings_ui.py "$PROJECT_DIR"
+
       - name: Refine combat equipment strip
         run: |
           python3 scripts/apply_hud_refinement.py "$PROJECT_DIR"
