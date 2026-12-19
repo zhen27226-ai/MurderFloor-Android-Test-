@@ -167,7 +167,24 @@ func close_pause() -> void:
 \tEngine.time_scale = 1.0
 \tGameManager.game_status = GameManager.GameStatus.RUNNING
 \tInput.mouse_mode = Input.MOUSE_MODE_CAPTURED'''
+
 p = replace_once(p, old_open, new_open, "pause state guards")
+
+old_restart = '''func _restart_wave() -> void:
+\tvar scene := get_tree().current_scene'''
+new_restart = '''func _restart_wave() -> void:
+\tif not visible or GameManager.game_status != GameManager.GameStatus.PAUSED:
+\t\treturn
+\tvar scene := get_tree().current_scene'''
+p = replace_once(p, old_restart, new_restart, "restart action state guard")
+
+old_return = '''func _return_to_menu() -> void:
+\tget_tree().paused = false'''
+new_return = '''func _return_to_menu() -> void:
+\tif not visible or GameManager.game_status != GameManager.GameStatus.PAUSED:
+\t\treturn
+\tget_tree().paused = false'''
+p = replace_once(p, old_return, new_return, "return-to-menu state guard")
 overlay_path.write_text(p, encoding="utf-8")
 
 
