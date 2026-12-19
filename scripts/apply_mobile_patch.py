@@ -152,23 +152,6 @@ func _apply_doom_lockdown_skin() -> void:
 		button.add_theme_stylebox_override("hover", _doom_button_style(Color(0.16, 0.20, 0.20, 1), Color(0.86, 0.22, 0.15, 1)))
 		button.add_theme_stylebox_override("pressed", _doom_button_style(Color(0.34, 0.10, 0.08, 1), Color(1.0, 0.30, 0.18, 1)))
 		button.add_theme_stylebox_override("focus", _doom_button_style(Color(0.12, 0.16, 0.16, 1), Color(0.86, 0.22, 0.15, 1)))
-	var main := get_node_or_null("Main")
-	if main and not main.has_node("DoomLockdownHeader"):
-		var header := Label.new()
-		header.name = "DoomLockdownHeader"
-		header.text = "末日封锁  /  DOOM LOCKDOWN"
-		header.position = Vector2(26, 24)
-		header.size = Vector2(720, 58)
-		header.add_theme_font_size_override("font_size", 36)
-		header.add_theme_color_override("font_color", Color(0.94, 0.94, 0.88, 1))
-		main.add_child(header)
-		var sub := Label.new()
-		sub.text = "城市隔离区 · 生存行动系统"
-		sub.position = Vector2(28, 68)
-		sub.size = Vector2(560, 34)
-		sub.add_theme_font_size_override("font_size", 18)
-		sub.add_theme_color_override("font_color", Color(0.78, 0.30, 0.22, 1))
-		main.add_child(sub)
 
 func _doom_button_style(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
