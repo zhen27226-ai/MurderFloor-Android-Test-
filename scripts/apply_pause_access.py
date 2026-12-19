@@ -62,7 +62,7 @@ s = replace_once(s, old_panel, new_panel, "menu settings safe-area panel sizing"
 
 # Refit the menu settings panel when the phone rotates or the viewport changes.
 if "overlay.resized.connect(_fit_settings_panel.bind" not in s:
-    s = s.replace("\\toverlay.add_child(panel)\\n", "\\toverlay.add_child(panel)\\n\\tif not overlay.resized.is_connected(_fit_settings_panel.bind(overlay, panel)):\\n\\t\\toverlay.resized.connect(_fit_settings_panel.bind(overlay, panel))\\n", 1)
+    s = s.replace("\toverlay.add_child(panel)\n", "\toverlay.add_child(panel)\n\t_fit_settings_panel(overlay, panel)\n\toverlay.resized.connect(_fit_settings_panel.bind(overlay, panel))\n", 1)
 if "func _fit_settings_panel(" not in s:
     s += '''
 
