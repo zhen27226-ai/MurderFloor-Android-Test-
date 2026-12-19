@@ -102,6 +102,25 @@ func _menu_press_feedback(button: Button) -> void:
 	tween.tween_property(button, "scale", Vector2(0.985, 0.985), 0.06)
 	tween.tween_property(button, "scale", Vector2.ONE, 0.10)
 	_play_menu_tick()
+
+func _play_menu_tick() -> void:
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	var samples := PackedByteArray()
+	var count := 1323
+	samples.resize(count * 2)
+	for i in range(count):
+		var envelope := 1.0 - float(i) / float(count)
+		var sample := int(sin(TAU * 520.0 * float(i) / 22050.0) * envelope * 4200.0)
+		samples[i * 2] = sample & 255
+		samples[i * 2 + 1] = (sample >> 8) & 255
+	wav.data = samples
+	var player := AudioStreamPlayer.new()
+	player.stream = wav
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
 '''
 layout.write_text(l,encoding="utf-8")
 
