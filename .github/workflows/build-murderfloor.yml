@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Unpack project archive
         run: |
@@ -73,7 +73,7 @@ jobs:
           }
           for path, allowed_sizes in specs.items():
               if not path.exists():
-                  print(f"::warning::Missing {path}; legacy fallback will be used where available")
+                  print(f"::notice::Missing {path}; legacy fallback will be used where available")
                   continue
               data = path.read_bytes()
               if len(data) < 29 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
@@ -98,7 +98,7 @@ jobs:
             ICON_RESOURCE="res://icon.png"
             export ICON_RESOURCE
           else
-            echo "::warning::Missing branding/art/murderfloor_app_icon.png; using legacy SVG placeholder"
+            echo "::notice::Missing branding/art/murderfloor_app_icon.png; using legacy SVG placeholder"
             cp branding/app-icon.svg "$PROJECT_DIR/icon.svg"
             ICON_RESOURCE="res://icon.svg"
             export ICON_RESOURCE
@@ -107,7 +107,7 @@ jobs:
             cp branding/art/murderfloor_splash.png "$PROJECT_DIR/assets/textures/murderfloor_splash.png"
             cp branding/art/murderfloor_splash.png "$PROJECT_DIR/assets/textures/sector07_menu_backdrop.png"
           else
-            echo "::warning::Missing branding/art/murderfloor_splash.png; splash art placeholder remains"
+            echo "::notice::Missing branding/art/murderfloor_splash.png; splash art placeholder remains"
           fi
           mkdir -p "$PROJECT_DIR/assets/branding"
           cp branding/adaptive-foreground.svg "$PROJECT_DIR/assets/branding/adaptive-foreground.svg"
@@ -154,14 +154,14 @@ jobs:
           grep -E '^={10,}|^config/name=|^run/main_scene=|^config/icon=' build/project-audit.txt | head -80 || true
 
       - name: Upload diagnostic project audit before engine import
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DoomLockdown-Project-Audit
           path: build/project-audit.txt
           if-no-files-found: error
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -201,6 +201,19 @@ jobs:
           test -x "$BLENDER_BIN"
           "$BLENDER_BIN" --version
           echo "BLENDER_DIR=$BLENDER_DIR" >> "$GITHUB_ENV"
+
+      - name: Prepare Blender meshes for tangent-safe export
+        run: |
+          set -euo pipefail
+          for blend in \
+            "$PROJECT_DIR/assets/models/weapons/pistol.blend" \
+            "$PROJECT_DIR/assets/models/weapons/rifle.blend" \
+            "$PROJECT_DIR/assets/models/weapons/shotgun.blend" \
+            "$PROJECT_DIR/assets/models/worlds/yard.blend"; do
+            test -s "$blend"
+            echo "Preparing tangent data: $blend"
+            "$BLENDER_DIR/blender" --background "$blend" --python scripts/prepare_blend_tangents.py
+          done
 
       - name: Install SVG compatibility converter
         timeout-minutes: 8
@@ -286,7 +299,7 @@ jobs:
           mkdir -p "$PROJECT_DIR/scripts"
           cp scripts/main_menu_smoke_test.gd "$PROJECT_DIR/scripts/main_menu_smoke_test.gd"
           echo "=== Instantiate configured main scene and inspect menu (90-second hard limit) ==="
-          timeout --signal=TERM --kill-after=10s 90s godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --audio-driver Dummy --path "$PROJECT_DIR" --script res://scripts/main_menu_smoke_test.gd 2>&1 | tee build/godot-main-menu-tree-test.log
+          timeout --signal=TERM --kill-after=10s 90s godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --verbose --audio-driver Dummy --path "$PROJECT_DIR" --script res://scripts/main_menu_smoke_test.gd 2>&1 | tee build/godot-main-menu-tree-test.log
           grep -q "MAIN_MENU_SMOKE_OK:" build/godot-main-menu-tree-test.log
           if grep -E "MAIN_MENU_SMOKE_FAIL:|SCRIPT ERROR:|Parse Error:|Failed loading resource: res://|Invalid call\\.|Node not found:" build/godot-main-menu-tree-test.log; then
             echo "::error::Main scene or menu tree smoke test failed."
@@ -308,15 +321,14 @@ jobs:
 
       - name: Upload Godot import diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Godot-Import-Diagnostics
           path: |
             build/godot-prime.log
             build/godot-import.log
-            build/godot-main-scene-smoke.log
             build/godot-main-menu-tree-test.log
-          if-no-files-found: warn
+          if-no-files-found: error
 
       - name: Export Android APK
         run: |
@@ -325,7 +337,7 @@ jobs:
           test -s "$GITHUB_WORKSPACE/build/MurderFloor.apk"
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MurderFloor-Android-APK
           path: build/MurderFloor.apk
