@@ -35,7 +35,7 @@ func _show_doom_lockdown_splash() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.expand = true
 	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
-	backdrop.texture = load("res://assets/textures/murderfloor_splash_background.svg")
+	backdrop.texture = load("res://assets/textures/murderfloor_splash.png")
 	root_panel.add_child(backdrop)
 	var atmosphere := ColorRect.new()
 	atmosphere.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -109,11 +109,10 @@ patch("src/main.gd", main_patch)
 # Install the approved horizontal brand logo and use it in the menu header.
 
 
-splash_source = pathlib.Path(__file__).resolve().parent.parent / "branding" / "splash-background.svg"
-splash_target = root / "assets" / "textures" / "murderfloor_splash_background.svg"
-if splash_source.exists():
-    splash_target.write_text(splash_source.read_text(encoding="utf-8"), encoding="utf-8")
-    print("Installed MurderFloor industrial quarantine splash background")
+# Real supplied raster artwork is installed by the workflow at this path.
+splash_target = root / "assets" / "textures" / "murderfloor_splash.png"
+if not splash_target.exists():
+    print("Splash artwork placeholder: add branding/art/murderfloor_splash.png before export")
 
 logo_source = pathlib.Path(__file__).resolve().parent.parent / "branding" / "logo.svg"
 logo_target = root / "assets" / "textures" / "doom_lockdown_logo.svg"
