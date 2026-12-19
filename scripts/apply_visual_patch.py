@@ -31,10 +31,16 @@ func _show_doom_lockdown_splash() -> void:
 	root_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root_panel)
-	var backdrop := ColorRect.new()
+	var backdrop := TextureRect.new()
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.012, 0.018, 0.021, 1.0)
+	backdrop.expand = true
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.texture = load("res://assets/textures/murderfloor_splash_background.svg")
 	root_panel.add_child(backdrop)
+	var atmosphere := ColorRect.new()
+	atmosphere.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	atmosphere.color = Color(0.015, 0.022, 0.027, 0.30)
+	root_panel.add_child(atmosphere)
 	var top_line := ColorRect.new()
 	top_line.color = Color(0.78, 0.16, 0.12, 1.0)
 	top_line.anchor_left = 0.5
@@ -47,7 +53,7 @@ func _show_doom_lockdown_splash() -> void:
 	top_line.offset_bottom = -45
 	root_panel.add_child(top_line)
 	var title := Label.new()
-	title.text = "末 日 封 锁"
+	title.text = "MURDERFLOOR"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.anchor_left = 0.5
@@ -58,11 +64,11 @@ func _show_doom_lockdown_splash() -> void:
 	title.offset_right = 300
 	title.offset_top = -28
 	title.offset_bottom = 32
-	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_font_size_override("font_size", 52)
 	title.add_theme_color_override("font_color", Color(0.94, 0.94, 0.88, 1.0))
 	root_panel.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "DOOM LOCKDOWN     /     QUARANTINE ZONE"
+	subtitle.text = "BIOHAZARD CONTAINMENT     /     SECTOR 07"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.anchor_left = 0.5
 	subtitle.anchor_right = 0.5
@@ -76,7 +82,7 @@ func _show_doom_lockdown_splash() -> void:
 	subtitle.add_theme_color_override("font_color", Color(0.76, 0.30, 0.23, 1.0))
 	root_panel.add_child(subtitle)
 	var status := Label.new()
-	status.text = "SECURE THE PERIMETER  •  SURVIVE"
+	status.text = "BREACHED  //  SECURE THE PERIMETER  //  SURVIVE"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.anchor_left = 0.5
 	status.anchor_right = 0.5
@@ -101,6 +107,14 @@ func _show_doom_lockdown_splash() -> void:
 patch("src/main.gd", main_patch)
 
 # Install the approved horizontal brand logo and use it in the menu header.
+
+
+splash_source = pathlib.Path(__file__).resolve().parent.parent / "branding" / "splash-background.svg"
+splash_target = root / "assets" / "textures" / "murderfloor_splash_background.svg"
+if splash_source.exists():
+    splash_target.write_text(splash_source.read_text(encoding="utf-8"), encoding="utf-8")
+    print("Installed MurderFloor industrial quarantine splash background")
+
 logo_source = pathlib.Path(__file__).resolve().parent.parent / "branding" / "logo.svg"
 logo_target = root / "assets" / "textures" / "doom_lockdown_logo.svg"
 logo_target.parent.mkdir(parents=True, exist_ok=True)
