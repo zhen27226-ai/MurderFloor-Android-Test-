@@ -17,9 +17,13 @@ menu = root / "src/ui/menu_content.gd"
 s = menu.read_text(encoding="utf-8")
 
 if "func _ensure_settings_buttons()" in s:
-    marker = '\tfor path in ["Main/VBoxContainer/BtnSettings", "InGame/VBoxContainer/BtnSettings"]:\n'
-    if marker in s and 'var ingame_box := get_node_or_null("InGame/VBoxContainer")' not in s:
-        s = s.replace(marker, marker + '''\tvar ingame_box := get_node_or_null("InGame/VBoxContainer") as VBoxContainer
+    start = s.find("func _ensure_settings_buttons() -> void:")
+    end = s.find("\nfunc _open_settings()", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("apply_pause_access: settings-button function boundaries not found")
+    replacement = '''func _ensure_settings_buttons() -> void:
+\tvar paths := ["Main/VBoxContainer/BtnSettings", "InGame/VBoxContainer/BtnSettings"]
+\tvar ingame_box := get_node_or_null("InGame/VBoxContainer") as VBoxContainer
 \tif ingame_box and ingame_box.get_node_or_null("BtnSettings") == null:
 \t\tvar settings_button := Button.new()
 \t\tsettings_button.name = "BtnSettings"
@@ -27,7 +31,15 @@ if "func _ensure_settings_buttons()" in s:
 \t\tsettings_button.custom_minimum_size = Vector2(0, 64)
 \t\tsettings_button.pressed.connect(_open_settings)
 \t\tingame_box.add_child(settings_button)
-''', 1)
+\tfor path in paths:
+\t\tvar button := get_node_or_null(path) as Button
+\t\tif button:
+\t\t\tbutton.visible = true
+\t\t\tbutton.text = "设置"
+\t\t\tif not button.pressed.is_connected(_open_settings):
+\t\t\t\tbutton.pressed.connect(_open_settings)
+'''
+    s = s[:start] + replacement + s[end:]
 
 # Use the Android display safe-area insets for the existing menu settings overlay.
 if "func _get_settings_safe_rect()" not in s:
