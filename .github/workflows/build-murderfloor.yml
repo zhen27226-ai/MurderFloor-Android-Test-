@@ -54,9 +54,11 @@ jobs:
           mkdir -p "$PROJECT_DIR/assets/textures"
           if [ -s branding/art/murderfloor_app_icon.png ]; then
             cp branding/art/murderfloor_app_icon.png "$PROJECT_DIR/icon.png"
+            ICON_RESOURCE="res://icon.png"
           else
             echo "::warning::Missing branding/art/murderfloor_app_icon.png; using legacy SVG placeholder"
             cp branding/app-icon.svg "$PROJECT_DIR/icon.svg"
+            ICON_RESOURCE="res://icon.svg"
           fi
           if [ -s branding/art/murderfloor_splash.png ]; then
             cp branding/art/murderfloor_splash.png "$PROJECT_DIR/assets/textures/murderfloor_splash.png"
@@ -68,8 +70,9 @@ jobs:
           cp branding/adaptive-foreground.svg "$PROJECT_DIR/assets/branding/adaptive-foreground.svg"
           cp branding/adaptive-background.svg "$PROJECT_DIR/assets/branding/adaptive-background.svg"
           python3 - "$PROJECT_DIR/project.godot" <<'PY'
-          import pathlib, re, sys
+          import pathlib, re, sys, os
           p = pathlib.Path(sys.argv[1])
+          icon_resource = os.environ.get("ICON_RESOURCE", "res://icon.svg")
           s = p.read_text(encoding="utf-8")
           if "[application]" not in s:
               s = "[application]\nconfig/icon=\"res://icon.png\"\n\n" + s
@@ -80,9 +83,9 @@ jobs:
                   next_section = len(s)
               section = s[start:next_section]
               if re.search(r"(?m)^config/icon\s*=", section):
-                  section = re.sub(r"(?m)^config/icon\s*=.*$", 'config/icon="res://icon.png"', section)
+                  section = re.sub(r"(?m)^config/icon\s*=.*$", 'config/icon="{icon_resource}"', section)
               else:
-                  section = section.replace("[application]", '[application]\nconfig/icon="res://icon.png"', 1)
+                  section = section.replace("[application]", '[application]\nconfig/icon="{icon_resource}"', 1)
               s = s[:start] + section + s[next_section:]
           # Keep the Godot project title and Android app label aligned with the new brand.
           start = s.index("[application]")
@@ -96,7 +99,7 @@ jobs:
               section = section.replace("[application]", '[application]\nconfig/name="末日封锁"', 1)
           s = s[:start] + section + s[next_section:]
           p.write_text(s, encoding="utf-8")
-          print("Installed res://icon.png and set application/config/icon + app name")
+          print("Installed " + icon_resource + " and set application/config/icon + app name")
           PY
           test -s "$PROJECT_DIR/icon.png" || test -s "$PROJECT_DIR/icon.svg"
 
