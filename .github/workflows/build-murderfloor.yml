@@ -23,6 +23,10 @@ jobs:
           test -f "$PROJECT_DIR/project.godot"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Apply mobile touch controls
+        run: |
+          python3 scripts/apply_mobile_patch.py "$PROJECT_DIR"
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
