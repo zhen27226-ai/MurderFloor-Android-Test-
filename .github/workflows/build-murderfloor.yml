@@ -49,10 +49,21 @@ jobs:
         run: |
           python3 scripts/apply_visual_patch.py "$PROJECT_DIR"
 
-      - name: Install game icon at project root
+      - name: Install supplied raster branding assets
         run: |
-          test -s branding/app-icon.svg
-          cp branding/app-icon.svg "$PROJECT_DIR/icon.svg"
+          mkdir -p "$PROJECT_DIR/assets/textures"
+          if [ -s branding/art/murderfloor_app_icon.png ]; then
+            cp branding/art/murderfloor_app_icon.png "$PROJECT_DIR/icon.png"
+          else
+            echo "::warning::Missing branding/art/murderfloor_app_icon.png; using legacy SVG placeholder"
+            cp branding/app-icon.svg "$PROJECT_DIR/icon.svg"
+          fi
+          if [ -s branding/art/murderfloor_splash.png ]; then
+            cp branding/art/murderfloor_splash.png "$PROJECT_DIR/assets/textures/murderfloor_splash.png"
+            cp branding/art/murderfloor_splash.png "$PROJECT_DIR/assets/textures/sector07_menu_backdrop.png"
+          else
+            echo "::warning::Missing branding/art/murderfloor_splash.png; splash art placeholder remains"
+          fi
           mkdir -p "$PROJECT_DIR/assets/branding"
           cp branding/adaptive-foreground.svg "$PROJECT_DIR/assets/branding/adaptive-foreground.svg"
           cp branding/adaptive-background.svg "$PROJECT_DIR/assets/branding/adaptive-background.svg"
@@ -61,7 +72,7 @@ jobs:
           p = pathlib.Path(sys.argv[1])
           s = p.read_text(encoding="utf-8")
           if "[application]" not in s:
-              s = "[application]\nconfig/icon=\"res://icon.svg\"\n\n" + s
+              s = "[application]\nconfig/icon=\"res://icon.png\"\n\n" + s
           else:
               start = s.index("[application]")
               next_section = s.find("\n[", start + 1)
@@ -69,9 +80,9 @@ jobs:
                   next_section = len(s)
               section = s[start:next_section]
               if re.search(r"(?m)^config/icon\s*=", section):
-                  section = re.sub(r"(?m)^config/icon\s*=.*$", 'config/icon="res://icon.svg"', section)
+                  section = re.sub(r"(?m)^config/icon\s*=.*$", 'config/icon="res://icon.png"', section)
               else:
-                  section = section.replace("[application]", '[application]\nconfig/icon="res://icon.svg"', 1)
+                  section = section.replace("[application]", '[application]\nconfig/icon="res://icon.png"', 1)
               s = s[:start] + section + s[next_section:]
           # Keep the Godot project title and Android app label aligned with the new brand.
           start = s.index("[application]")
@@ -85,9 +96,9 @@ jobs:
               section = section.replace("[application]", '[application]\nconfig/name="末日封锁"', 1)
           s = s[:start] + section + s[next_section:]
           p.write_text(s, encoding="utf-8")
-          print("Installed res://icon.svg and set application/config/icon + app name")
+          print("Installed res://icon.png and set application/config/icon + app name")
           PY
-          test -s "$PROJECT_DIR/icon.svg"
+          test -s "$PROJECT_DIR/icon.png" || test -s "$PROJECT_DIR/icon.svg"
 
       - name: Audit Godot scenes and gameplay systems
         run: |
