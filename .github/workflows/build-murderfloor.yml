@@ -53,6 +53,9 @@ jobs:
         run: |
           test -s branding/app-icon.svg
           cp branding/app-icon.svg "$PROJECT_DIR/icon.svg"
+          mkdir -p "$PROJECT_DIR/assets/branding"
+          cp branding/adaptive-foreground.svg "$PROJECT_DIR/assets/branding/adaptive-foreground.svg"
+          cp branding/adaptive-background.svg "$PROJECT_DIR/assets/branding/adaptive-background.svg"
           python3 - "$PROJECT_DIR/project.godot" <<'PY'
           import pathlib, re, sys
           p = pathlib.Path(sys.argv[1])
