@@ -187,10 +187,11 @@ jobs:
         run: |
           wget -q https://download.blender.org/release/Blender3.6/blender-3.6.21-linux-x64.tar.xz -O blender.tar.xz
           tar -xf blender.tar.xz -C "$RUNNER_TEMP"
-          BLENDER_BIN="$RUNNER_TEMP/blender-3.6.21-linux-x64/blender"
+          BLENDER_DIR="$RUNNER_TEMP/blender-3.6.21-linux-x64"
+          BLENDER_BIN="$BLENDER_DIR/blender"
           test -x "$BLENDER_BIN"
           "$BLENDER_BIN" --version
-          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+          echo "BLENDER_DIR=$BLENDER_DIR" >> "$GITHUB_ENV"
 
       - name: Install SVG compatibility converter
         run: |
@@ -209,7 +210,7 @@ jobs:
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
-          filesystem/import/blender/blender3_path = "$BLENDER_BIN"
+          filesystem/import/blender/blender3_path = "$BLENDER_DIR"
           EOF
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
@@ -240,12 +241,29 @@ jobs:
         run: |
           python3 scripts/convert_legacy_svg_assets.py "$PROJECT_DIR"
 
-      - name: Import project resources
+      - name: Prime Godot import and global class cache
+        run: |
+          mkdir -p "$PROJECT_DIR/.godot"
+          set +e
+          godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --editor --path "$PROJECT_DIR" --quit 2>&1 | tee build/godot-prime.log
+          prime_status=${PIPESTATUS[0]}
+          set -e
+          if [ ! -s "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]; then
+            echo "::error::Godot did not generate global_script_class_cache.cfg during the priming pass (exit=$prime_status)."
+            exit 1
+          fi
+          echo "Godot first pass generated the global script class cache."
+
+      - name: Import project resources and validate clean second pass
         run: |
           set -o pipefail
           godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --editor --path "$PROJECT_DIR" --quit 2>&1 | tee build/godot-import.log
-          if grep -E "ERROR: (ImageLoaderSVG|Error importing|Failed loading resource|Attempt to open script|res://.*Parse Error)|SCRIPT ERROR:|Blend file import is enabled in the project settings, but no Blender path is configured" build/godot-import.log; then
-            echo "::error::Godot import reported resource or script errors; refusing to export a broken APK."
+          if grep -E "ERROR: (ImageLoaderSVG|Error importing|Failed loading resource|Attempt to open script|res://.*Parse Error)|SCRIPT ERROR:|Blend file import is enabled.*Blender path" build/godot-import.log; then
+            echo "::error::Godot second import pass reported resource or script errors; refusing to export a broken APK."
+            exit 1
+          fi
+          if grep -E "WARNING: Blend file import is enabled.*Blender path" build/godot-import.log; then
+            echo "::error::Blender path is not configured correctly; refusing to export a broken APK."
             exit 1
           fi
 
