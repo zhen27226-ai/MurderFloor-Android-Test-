@@ -1,19 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="360" viewBox="0 0 1400 360">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="400" viewBox="0 0 1600 400">
 <defs>
- <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5f4ed"/><stop offset=".55" stop-color="#c5cdca"/><stop offset="1" stop-color="#77817f"/></linearGradient>
- <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6a55"/><stop offset="1" stop-color="#a9141d"/></linearGradient>
- <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4f3e9"/><stop offset=".42" stop-color="#cbd1ca"/><stop offset="1" stop-color="#77817d"/></linearGradient>
+ <linearGradient id="danger" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff745e"/><stop offset=".52" stop-color="#e33a31"/><stop offset="1" stop-color="#8d111b"/></linearGradient>
+ <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
-<g transform="translate(28 18)">
- <path d="M145 10 270 55v100c0 91-54 151-125 190C74 306 20 246 20 155V55z" fill="#101719" stroke="#a8b2b0" stroke-width="9"/>
- <path d="M145 31 247 68v85c0 73-41 124-102 160-61-36-102-87-102-160V68z" fill="none" stroke="#3b4849" stroke-width="5"/>
- <circle cx="145" cy="145" r="36" fill="none" stroke="#ed3d35" stroke-width="18" opacity=".28" filter="url(#glow)"/>
- <g fill="none" stroke="url(#red)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><circle cx="145" cy="145" r="31"/><path d="M145 114V55m-27 76-53-31m107 31 53-31m-107 74-35 58m70-58 35 58"/></g>
- <path d="M145 127v36" stroke="#f4eee5" stroke-width="8" stroke-linecap="round"/>
+<g transform="translate(24 18)">
+ <path d="M170 8 302 84v152l-132 76L38 236V84z" fill="#0b1113" stroke="#64716e" stroke-width="8"/>
+ <path d="M170 28 284 94v132l-114 66L56 226V94z" fill="none" stroke="#273638" stroke-width="4"/>
+ <circle cx="170" cy="159" r="96" fill="none" stroke="#e83c33" stroke-width="18" opacity=".18" filter="url(#softGlow)"/>
+ <g transform="translate(170 159)" fill="none" stroke="url(#danger)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+  <circle r="23"/>
+  <path d="M0-34V-89M30 17l77 44M-30 17l-77 44M-30-17l-77-44M30-17l77-44M0 34v55"/>
+ </g>
+ <circle cx="170" cy="159" r="8" fill="#f6eee1"/>
+ <path d="M170 16v25M302 160h-24M38 160h24M170 312v-25" stroke="#e44a3c" stroke-width="5" opacity=".85"/>
 </g>
-<path d="M340 56v250" stroke="#a91d25" stroke-width="5" opacity=".9"/>
-<text x="390" y="188" fill="url(#steel)" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="154" font-weight="900" letter-spacing="15">末日封锁</text>
-<text x="398" y="270" fill="#e44a40" font-family="Arial,sans-serif" font-size="58" font-weight="800" letter-spacing="14">DOOM LOCKDOWN</text>
-<text x="1110" y="326" fill="#9ca7a3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="25" letter-spacing="8">隔离区生存行动</text>
-<path d="M390 300h900" stroke="#6d2426" stroke-width="3" opacity=".85"/>
+<path d="M374 52v286" stroke="#9f2428" stroke-width="4"/>
+<path d="M410 91h54" stroke="#e64a3c" stroke-width="6"/>
+<text x="410" y="224" fill="url(#metal)" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="160" font-weight="900" letter-spacing="20">末日封锁</text>
+<text x="420" y="298" fill="#e64a3c" font-family="Arial,sans-serif" font-size="53" font-weight="800" letter-spacing="13">DOOM LOCKDOWN</text>
+<text x="1280" y="292" fill="#7e8b87" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">QUARANTINE</text>
+<text x="1280" y="320" fill="#7e8b87" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">RESPONSE / 07</text>
+<path d="M410 344h1070" stroke="#4e5c59" stroke-width="2"/>
+<path d="M410 344h260" stroke="#e3483b" stroke-width="4"/>
 </svg>
