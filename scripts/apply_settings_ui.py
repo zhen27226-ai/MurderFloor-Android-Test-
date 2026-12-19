@@ -299,6 +299,20 @@ p = p.replace(
     '_mobile_move = ((screen_position - center) / 66.0).limit_length(1.0)',
     '_mobile_move = (((screen_position - center) / 66.0) * Settings.joystick_sensitivity).limit_length(1.0)'
 )
+# Keep movement magnitude so the joystick sensitivity slider changes speed,
+# and apply aim sensitivity / inverted Y consistently to desktop mouse look.
+p = p.replace(
+    'rotate_y(-event.relative.x * Settings.mouse_sensitivity)\n\t\tcamera.rotate_x(-event.relative.y * Settings.mouse_sensitivity)',
+    'var look_sensitivity: float = Settings.aim_sensitivity if Input.is_action_pressed("aim") else Settings.mouse_sensitivity\n\t\tvar y_sign: float = 1.0 if Settings.invert_y else -1.0\n\t\trotate_y(-event.relative.x * look_sensitivity)\n\t\tcamera.rotate_x(event.relative.y * look_sensitivity * y_sign)'
+)
+p = p.replace(
+    'if _mobile_move.length() > 0.05:\n\t\tinput_dir = _mobile_move\n\tvar direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()',
+    'if _mobile_move.length() > 0.05:\n\t\tinput_dir = _mobile_move\n\tvar move_strength = clampf(input_dir.length(), 0.0, 1.0)\n\tvar direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()'
+)
+p = p.replace(
+    'velocity.x = direction.x * current_speed\n\t\tvelocity.z = direction.z * current_speed',
+    'velocity.x = direction.x * current_speed * move_strength\n\t\tvelocity.z = direction.z * current_speed * move_strength'
+)
 player.write_text(p, encoding="utf-8")
 print("Installed persistent player settings and in-game settings UI")
 
