@@ -70,13 +70,13 @@ func _ensure_settings_buttons() -> void:
 				button.pressed.connect(_open_settings)
 
 func _open_settings() -> void:
-	if get_node_or_null("SettingsOverlay"):
+	if get_tree().root.get_node_or_null("SettingsOverlay"):
 		return
 	var overlay := Control.new()
 	overlay.name = "SettingsOverlay"
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(overlay)
+	get_tree().root.add_child(overlay)
 	var shade := ColorRect.new()
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color(0.008, 0.014, 0.018, 0.86)
@@ -160,7 +160,7 @@ func _open_settings() -> void:
 		Settings.control_scale = 1.0
 		Settings.save_settings()
 		overlay.queue_free()
-		_open_settings()
+		call_deferred("_open_settings")
 	)
 	footer.add_child(reset)
 	var save := Button.new()
@@ -190,7 +190,7 @@ func _add_settings_slider(parent: VBoxContainer, heading: String, detail: String
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name)
 	var value_label := Label.new()
-	value_label.text = "%.2f %s" % [current, suffix]
+	value_label.text = "%.3f %s" % [current, suffix]
 	value_label.add_theme_font_size_override("font_size", 16)
 	value_label.add_theme_color_override("font_color", Color(0.93, 0.43, 0.31))
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -208,7 +208,7 @@ func _add_settings_slider(parent: VBoxContainer, heading: String, detail: String
 	slider.custom_minimum_size = Vector2(0, 28)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value_changed.connect(func(value: float):
-		value_label.text = "%.2f %s" % [value, suffix]
+		value_label.text = "%.3f %s" % [value, suffix]
 		callback.call(value)
 	)
 	row.add_child(slider)
