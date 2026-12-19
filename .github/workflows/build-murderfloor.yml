@@ -55,10 +55,12 @@ jobs:
           if [ -s branding/art/murderfloor_app_icon.png ]; then
             cp branding/art/murderfloor_app_icon.png "$PROJECT_DIR/icon.png"
             ICON_RESOURCE="res://icon.png"
+            export ICON_RESOURCE
           else
             echo "::warning::Missing branding/art/murderfloor_app_icon.png; using legacy SVG placeholder"
             cp branding/app-icon.svg "$PROJECT_DIR/icon.svg"
             ICON_RESOURCE="res://icon.svg"
+            export ICON_RESOURCE
           fi
           if [ -s branding/art/murderfloor_splash.png ]; then
             cp branding/art/murderfloor_splash.png "$PROJECT_DIR/assets/textures/murderfloor_splash.png"
@@ -75,7 +77,7 @@ jobs:
           icon_resource = os.environ.get("ICON_RESOURCE", "res://icon.svg")
           s = p.read_text(encoding="utf-8")
           if "[application]" not in s:
-              s = "[application]\nconfig/icon=\"res://icon.png\"\n\n" + s
+              s = "[application]\nconfig/icon=\"" + icon_resource + "\"\n\n" + s
           else:
               start = s.index("[application]")
               next_section = s.find("\n[", start + 1)
@@ -83,9 +85,9 @@ jobs:
                   next_section = len(s)
               section = s[start:next_section]
               if re.search(r"(?m)^config/icon\s*=", section):
-                  section = re.sub(r"(?m)^config/icon\s*=.*$", 'config/icon="{icon_resource}"', section)
+                  section = re.sub(r"(?m)^config/icon\s*=.*$", 'config/icon="' + icon_resource + '"', section)
               else:
-                  section = section.replace("[application]", '[application]\nconfig/icon="{icon_resource}"', 1)
+                  section = section.replace("[application]", '[application]\nconfig/icon="' + icon_resource + '"', 1)
               s = s[:start] + section + s[next_section:]
           # Keep the Godot project title and Android app label aligned with the new brand.
           start = s.index("[application]")
