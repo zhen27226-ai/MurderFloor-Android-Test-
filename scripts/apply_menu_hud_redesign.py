@@ -75,6 +75,9 @@ func _apply_full_bleed_command_layout() -> void:
 		buttons.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for node in find_children("*", "Button", true, false):
 		var button := node as Button
+		if button.has_meta("sector07_feedback_bound"):
+			continue
+		button.set_meta("sector07_feedback_bound", true)
 		button.custom_minimum_size.y = maxf(58.0, viewport.y * 0.105)
 		button.add_theme_font_size_override("font_size", int(clampf(viewport.y * 0.045, 20.0, 29.0)))
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -85,15 +88,18 @@ func _apply_full_bleed_command_layout() -> void:
 			button.button_down.connect(_menu_press_feedback.bind(button))
 
 func _menu_hover_feedback(button: Button) -> void:
-	if not is_instance_valid(button): return
+	if not is_instance_valid(button):
+		return
 	var tween := create_tween()
 	tween.tween_property(button, "scale", Vector2(1.025, 1.025), 0.10)
 
 func _menu_press_feedback(button: Button) -> void:
-	if not is_instance_valid(button): return
+	if not is_instance_valid(button):
+		return
 	var tween := create_tween()
 	tween.tween_property(button, "scale", Vector2(0.985, 0.985), 0.06)
 	tween.tween_property(button, "scale", Vector2.ONE, 0.10)
+	_play_menu_tick()
 '''
 layout.write_text(l,encoding="utf-8")
 
