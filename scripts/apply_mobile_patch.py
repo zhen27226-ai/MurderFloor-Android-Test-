@@ -30,8 +30,9 @@ touch_block = """
 	elif active and event is InputEventScreenTouch:
 		if event.pressed:
 			var screen_size = get_viewport().get_visible_rect().size
-			if event.position.x < screen_size.x * 0.46 and _move_touch_index == -1:
+			if event.position.x < screen_size.x * 0.50 and _move_touch_index == -1:
 				_move_touch_index = event.index
+				_mobile_hud.begin_move(event.position)
 				_update_mobile_move(event.position)
 			elif _look_touch_index == -1:
 				_look_touch_index = event.index
@@ -39,7 +40,7 @@ touch_block = """
 			if event.index == _move_touch_index:
 				_move_touch_index = -1
 				_mobile_move = Vector2.ZERO
-				_mobile_hud.set_move_vector(Vector2.ZERO)
+				_mobile_hud.end_move()
 			if event.index == _look_touch_index:
 				_look_touch_index = -1
 	elif active and event is InputEventScreenDrag:
