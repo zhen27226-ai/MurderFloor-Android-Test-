@@ -210,7 +210,7 @@ jobs:
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
-          filesystem/import/blender/blender3_path = "$BLENDER_DIR"
+          filesystem/import/blender/blender3_path = "$BLENDER_DIR"\nfilesystem/import/blender/rpc_port = 0
           EOF
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
@@ -266,6 +266,28 @@ jobs:
             echo "::error::Blender path is not configured correctly; refusing to export a broken APK."
             exit 1
           fi
+
+      - name: Verify imported Blender scene outputs
+        run: |
+          set -e
+          for asset in pistol rifle shotgun yard; do
+            imported="$(find "$PROJECT_DIR/.godot/imported" -maxdepth 1 -type f -name "$asset.blend-*.scn" -size +0c -print -quit)"
+            if [ -z "$imported" ]; then
+              echo "::error::Godot did not produce an imported scene for $asset.blend"
+              exit 1
+            fi
+            echo "Verified imported scene: $imported"
+          done
+
+      - name: Upload Godot import diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Godot-Import-Diagnostics
+          path: |
+            build/godot-prime.log
+            build/godot-import.log
+          if-no-files-found: warn
 
       - name: Export Android APK
         run: |
