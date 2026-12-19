@@ -66,6 +66,13 @@ jobs:
           PY
           test -s "$PROJECT_DIR/icon.svg"
 
+      - name: Audit Godot scenes and gameplay systems
+        run: |
+          mkdir -p build
+          python3 scripts/audit_project.py "$PROJECT_DIR" build/project-audit.txt
+          echo "=== Project audit summary ==="
+          grep -E '^={10,}|^config/name=|^run/main_scene=|^config/icon=' build/project-audit.txt | head -80 || true
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -140,6 +147,13 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/build"
           godot-bin/Godot_v4.0.2-stable_linux.x86_64 --headless --path "$PROJECT_DIR" --export-debug "Android" "$GITHUB_WORKSPACE/build/MurderFloor.apk"
           test -s "$GITHUB_WORKSPACE/build/MurderFloor.apk"
+
+      - name: Upload project audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoomLockdown-Project-Audit
+          path: build/project-audit.txt
+          if-no-files-found: error
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
