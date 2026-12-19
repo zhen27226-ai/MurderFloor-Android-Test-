@@ -6,13 +6,24 @@ settings = root / "src/globals/settings.gd"
 settings.parent.mkdir(parents=True, exist_ok=True)
 settings.write_text("""extends Node
 
-var mouse_sensitivity: float = 0.002
-var aim_sensitivity: float = 0.0014
-var touch_sensitivity: float = 1.0
-var joystick_sensitivity: float = 1.0
+# Canonical runtime settings. Keep these names aligned with pause_overlay.gd.
+const DEFAULT_MOUSE_SENSITIVITY: float = 0.002
+const DEFAULT_AIM_SENSITIVITY: float = 0.0014
+const DEFAULT_TOUCH_SENSITIVITY: float = 1.0
+const DEFAULT_JOYSTICK_SENSITIVITY: float = 1.0
+const DEFAULT_MASTER_VOLUME: float = 0.85
+const DEFAULT_SFX_VOLUME: float = 0.80
+const DEFAULT_CONTROL_SCALE: float = 1.0
+
+var mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
+var aim_sensitivity: float = DEFAULT_AIM_SENSITIVITY
+var touch_sensitivity: float = DEFAULT_TOUCH_SENSITIVITY
+var joystick_sensitivity: float = DEFAULT_JOYSTICK_SENSITIVITY
 var invert_y: bool = false
-var master_volume: float = 0.85
-var control_scale: float = 1.0
+var master_volume: float = DEFAULT_MASTER_VOLUME
+var sfx_volume: float = DEFAULT_SFX_VOLUME
+var control_scale: float = DEFAULT_CONTROL_SCALE
+var graphics_quality: int = 2
 
 const SAVE_PATH := "user://doom_lockdown_settings.cfg"
 
@@ -21,25 +32,73 @@ func _ready() -> void:
 
 func load_settings() -> void:
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) == OK:
-		mouse_sensitivity = float(config.get_value("controls", "camera_sensitivity", mouse_sensitivity))
-		aim_sensitivity = float(config.get_value("controls", "aim_sensitivity", aim_sensitivity))
-		touch_sensitivity = float(config.get_value("controls", "touch_sensitivity", touch_sensitivity))
-		joystick_sensitivity = float(config.get_value("controls", "joystick_sensitivity", joystick_sensitivity))
-		invert_y = bool(config.get_value("controls", "invert_y", invert_y))
-		master_volume = float(config.get_value("audio", "master_volume", master_volume))
-		control_scale = float(config.get_value("interface", "control_scale", control_scale))
-	_apply_audio()
+	var err := config.load(SAVE_PATH)
+	if err != OK:
+		_apply_audio()
+		return
+
+	var migrated := false
+	var value_result: Dictionary
+
+	value_result = _read_setting(config, "controls", "mouse_sensitivity", ["camera_sensitivity", "look_sensitivity", "sensitivity"], DEFAULT_MOUSE_SENSITIVITY)
+	mouse_sensitivity = clampf(float(value_result.value), 0.0005, 0.005)
+	migrated = migrated or bool(value_result.legacy)
+
+	value_result = _read_setting(config, "controls", "aim_sensitivity", [], DEFAULT_AIM_SENSITIVITY)
+	aim_sensitivity = clampf(float(value_result.value), 0.0004, 0.005)
+	migrated = migrated or bool(value_result.legacy)
+
+	value_result = _read_setting(config, "controls", "touch_sensitivity", ["camera_touch_sensitivity"], DEFAULT_TOUCH_SENSITIVITY)
+	touch_sensitivity = clampf(float(value_result.value), 0.4, 2.0)
+	migrated = migrated or bool(value_result.legacy)
+
+	value_result = _read_setting(config, "controls", "joystick_sensitivity", ["move_sensitivity"], DEFAULT_JOYSTICK_SENSITIVITY)
+	joystick_sensitivity = clampf(float(value_result.value), 0.5, 1.8)
+	migrated = migrated or bool(value_result.legacy)
+
+	value_result = _read_setting(config, "controls", "invert_y", [], false)
+	invert_y = bool(value_result.value)
+
+	value_result = _read_setting(config, "audio", "master_volume", ["volume", "bgm_volume"], DEFAULT_MASTER_VOLUME)
+	master_volume = clampf(float(value_result.value), 0.0, 1.0)
+	migrated = migrated or bool(value_result.legacy)
+
+	value_result = _read_setting(config, "audio", "sfx_volume", ["sound_volume", "effects_volume"], DEFAULT_SFX_VOLUME)
+	sfx_volume = clampf(float(value_result.value), 0.0, 1.0)
+	migrated = migrated or bool(value_result.legacy)
+
+	value_result = _read_setting(config, "interface", "control_scale", ["control_size", "touch_control_scale", "ui_scale"], DEFAULT_CONTROL_SCALE)
+	control_scale = clampf(float(value_result.value), 0.8, 1.35)
+	migrated = migrated or bool(value_result.legacy)
+
+	value_result = _read_setting(config, "graphics", "quality", [], 2)
+	graphics_quality = clampi(int(value_result.value), 0, 3)
+
+	if migrated:
+		push_warning("Legacy settings keys were found. Values were mapped to canonical keys and the settings file will be rewritten.")
+		save_settings()
+	else:
+		_apply_audio()
+
+func _read_setting(config: ConfigFile, section: String, key: String, legacy_keys: Array, fallback: Variant) -> Dictionary:
+	if config.has_section_key(section, key):
+		return {"value": config.get_value(section, key, fallback), "legacy": false}
+	for legacy_key in legacy_keys:
+		if config.has_section_key(section, legacy_key):
+			return {"value": config.get_value(section, legacy_key, fallback), "legacy": true}
+	return {"value": fallback, "legacy": false}
 
 func save_settings() -> void:
 	var config := ConfigFile.new()
-	config.set_value("controls", "camera_sensitivity", mouse_sensitivity)
+	config.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	config.set_value("controls", "aim_sensitivity", aim_sensitivity)
 	config.set_value("controls", "touch_sensitivity", touch_sensitivity)
 	config.set_value("controls", "joystick_sensitivity", joystick_sensitivity)
 	config.set_value("controls", "invert_y", invert_y)
 	config.set_value("audio", "master_volume", master_volume)
+	config.set_value("audio", "sfx_volume", sfx_volume)
 	config.set_value("interface", "control_scale", control_scale)
+	config.set_value("graphics", "quality", graphics_quality)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Could not save player settings: " + str(error))
@@ -50,6 +109,11 @@ func _apply_audio() -> void:
 	if master >= 0:
 		AudioServer.set_bus_volume_linear(master, clampf(master_volume, 0.0, 1.0))
 		AudioServer.set_bus_mute(master, master_volume <= 0.001)
+
+	var sfx := AudioServer.get_bus_index("SFX")
+	if sfx >= 0:
+		AudioServer.set_bus_volume_linear(sfx, clampf(sfx_volume, 0.0, 1.0))
+		AudioServer.set_bus_mute(sfx, sfx_volume <= 0.001)
 """, encoding="utf-8")
 
 menu = root / "src/ui/menu_content.gd"
@@ -346,74 +410,3 @@ p = p.replace(
 )
 player.write_text(p, encoding="utf-8")
 print("Installed persistent player settings and in-game settings UI")
-
-# Build a restrained, layered quarantine-command backdrop around the main menu.
-layout = root / "src/ui/menu_layout.gd"
-layout_source = layout.read_text(encoding="utf-8")
-layout_source = layout_source.replace(
-    "\t_apply_doom_lockdown_frame()",
-    "\t_apply_doom_lockdown_frame()\n\t_build_doom_lockdown_backdrop()",
-    1
-)
-if "func _build_doom_lockdown_backdrop()" not in layout_source:
-    layout_source += """
-
-func _build_doom_lockdown_backdrop() -> void:
-	var background := get_node_or_null("TitleBackground") as TextureRect
-	if background:
-		background.modulate = Color(0.20, 0.25, 0.25, 1.0)
-	var layer := Control.new()
-	layer.name = "DoomLockdownBackdrop"
-	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var wash := ColorRect.new()
-	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	wash.color = Color(0.012, 0.022, 0.026, 0.72)
-	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(wash)
-	add_child(layer)
-	move_child(layer, 1)
-	var rail := ColorRect.new()
-	rail.position = Vector2(48, 54)
-	rail.size = Vector2(3, 142)
-	rail.color = Color(0.78, 0.18, 0.14, 0.95)
-	layer.add_child(rail)
-	_add_menu_label(layer, "BIOHAZARD RESPONSE DIVISION", Vector2(66, 54), Vector2(300, 24), 13, Color(0.78, 0.84, 0.80, 1))
-	_add_menu_label(layer, "城市隔离区  /  SECTOR 07", Vector2(66, 88), Vector2(310, 34), 19, Color(0.94, 0.94, 0.86, 1))
-	_add_menu_label(layer, "OPERATION: LAST LIGHT", Vector2(66, 132), Vector2(300, 24), 12, Color(0.78, 0.28, 0.22, 1))
-	var top_line := ColorRect.new()
-	top_line.position = Vector2(48, 214)
-	top_line.size = Vector2(250, 1)
-	top_line.color = Color(0.42, 0.50, 0.48, 0.48)
-	layer.add_child(top_line)
-	_add_menu_label(layer, "CONTAINMENT STATUS", Vector2(48, 236), Vector2(250, 20), 11, Color(0.54, 0.64, 0.61, 1))
-	_add_menu_label(layer, "BREACHED", Vector2(48, 262), Vector2(250, 32), 22, Color(0.88, 0.27, 0.20, 1))
-	_add_menu_label(layer, "所有幸存者请立即前往撤离点。", Vector2(48, 306), Vector2(250, 46), 13, Color(0.66, 0.72, 0.68, 1))
-	var bottom_line := ColorRect.new()
-	bottom_line.position = Vector2(48, 1)
-	bottom_line.anchor_top = 1.0
-	bottom_line.anchor_bottom = 1.0
-	bottom_line.size = Vector2(270, 1)
-	bottom_line.color = Color(0.42, 0.50, 0.48, 0.42)
-	layer.add_child(bottom_line)
-	_add_menu_label(layer, "DOOM LOCKDOWN  /  FIELD OPERATIONS", Vector2(48, -42), Vector2(350, 24), 10, Color(0.46, 0.54, 0.52, 1), true)
-
-func _add_menu_label(parent: Control, value: String, at: Vector2, dimensions: Vector2, font_size: int, tint: Color, bottom: bool = false) -> void:
-	var label := Label.new()
-	label.text = value
-	label.position = at
-	label.size = dimensions
-	if bottom:
-		label.anchor_top = 1.0
-		label.anchor_bottom = 1.0
-		label.offset_left = at.x
-		label.offset_right = at.x + dimensions.x
-		label.offset_top = at.y
-		label.offset_bottom = at.y + dimensions.y
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", tint)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	parent.add_child(label)
-"""
-layout.write_text(layout_source, encoding="utf-8")
-
