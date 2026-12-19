@@ -11,6 +11,7 @@ if "var sfx_volume" not in s:
  s=s.replace('\t_apply_audio()\n\nfunc save_settings()', '\t_ensure_sfx_bus()\n\t_apply_audio()\n\nfunc save_settings()',1)
  s=s.replace('\t_apply_audio()\n\nfunc _apply_audio()', '\t_ensure_sfx_bus()\n\t_apply_audio()\n\nfunc _ensure_sfx_bus() -> void:\n\tvar index := AudioServer.get_bus_index("SFX")\n\tif index < 0:\n\t\tindex = AudioServer.bus_count\n\t\tAudioServer.add_bus(index)\n\t\tAudioServer.set_bus_name(index, "SFX")\n\t\tAudioServer.set_bus_send(index, "Master")\n\nfunc _apply_audio()',1)
  s=s.replace('\t\tAudioServer.set_bus_mute(master, master_volume <= 0.001)','\t\tAudioServer.set_bus_mute(master, master_volume <= 0.001)\n\tvar sfx := AudioServer.get_bus_index("SFX")\n\tif sfx >= 0:\n\t\tAudioServer.set_bus_volume_db(sfx, linear_to_db(maxf(sfx_volume, 0.0001)))\n\t\tAudioServer.set_bus_mute(sfx, sfx_volume <= 0.001)')
+s=s.replace("AudioServer.set_bus_volume_linear(master, clampf(master_volume, 0.0, 1.0))", "AudioServer.set_bus_volume_db(master, linear_to_db(maxf(master_volume, 0.0001)))")
 settings.write_text(s,encoding="utf-8")
 
 # Route scene-authored sound players to the independent SFX bus.
