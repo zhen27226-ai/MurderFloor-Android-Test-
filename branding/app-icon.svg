@@ -1,22 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252a2d"/><stop offset="1" stop-color="#090b0d"/></linearGradient>
- <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff5145"/><stop offset="1" stop-color="#9f1018"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+ <linearGradient id="bg" x2="0.9" y2="1"><stop stop-color="#222b30"/><stop offset=".52" stop-color="#10171b"/><stop offset="1" stop-color="#050809"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0f1e9"/><stop offset=".28" stop-color="#7e898b"/><stop offset=".52" stop-color="#303a3e"/><stop offset=".78" stop-color="#aab2af"/><stop offset="1" stop-color="#394448"/></linearGradient>
+ <linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff6256"/><stop offset=".5" stop-color="#e3262f"/><stop offset="1" stop-color="#8b101b"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e3262f" stop-opacity=".34"/><stop offset="1" stop-color="#e3262f" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>
+ <clipPath id="clip"><rect x="12" y="12" width="488" height="488" rx="104"/></clipPath>
 </defs>
-<rect width="512" height="512" rx="92" fill="#050607"/>
-<rect x="16" y="16" width="480" height="480" rx="78" fill="url(#bg)" stroke="#70777a" stroke-width="5"/>
-<path d="M256 54 414 112v119c0 108-65 180-158 226C163 411 98 339 98 231V112z" fill="#111619" stroke="#aeb4b4" stroke-width="12"/>
-<path d="M256 83 385 130v100c0 89-51 148-129 190-78-42-129-101-129-190V130z" fill="none" stroke="#3c4548" stroke-width="5"/>
-<g opacity=".35" fill="#7c8587"><path d="M126 265h35v-61h29v61h20v-92h31v92h24v-48h25v48h34v-77h26v77h31v45H126z"/></g>
-<circle cx="256" cy="225" r="113" fill="#e3272d" opacity=".17" filter="url(#shadow)"/>
-<g fill="none" stroke="url(#red)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round">
- <circle cx="256" cy="225" r="36"/>
- <path d="M256 189v-82m-32 100-70-41m134 41 70-41M220 255l-42 72m114-72 42 72M256 261v83"/>
+<g clip-path="url(#clip)">
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <circle cx="256" cy="256" r="225" fill="none" stroke="#718084" stroke-opacity=".13" stroke-width="2"/>
+ <circle cx="256" cy="256" r="183" fill="none" stroke="#e33a3b" stroke-opacity=".2" stroke-width="2" stroke-dasharray="3 12"/>
+ <path d="M256 24v72M256 416v72M24 256h72M416 256h72" stroke="#d33a3a" stroke-opacity=".36" stroke-width="3"/>
+ <path d="M0 115H512M0 397H512" stroke="#9ca8a5" stroke-opacity=".07" stroke-width="2"/>
+ <path d="M256 77 411 166v180l-155 89-155-89V166z" fill="#000" opacity=".52" filter="url(#shadow)"/>
+ <path d="M256 69 414 160v192l-158 91L98 352V160z" fill="#0b1114" stroke="url(#steel)" stroke-width="17" stroke-linejoin="bevel"/>
+ <path d="M256 94 390 171v170l-134 77-134-77V171z" fill="none" stroke="#647176" stroke-width="4" opacity=".7"/>
+ <path d="M256 111 371 178v146l-115 67-115-67V178z" fill="#11191c" stroke="#252f33" stroke-width="3"/>
+ <circle cx="256" cy="253" r="122" fill="url(#glow)"/>
+ <g transform="translate(256 250)" fill="none" stroke="url(#red)" stroke-width="23" stroke-linecap="round" stroke-linejoin="round">
+  <circle r="31"/>
+  <path d="M0-34V-101M-29-17l-82-48M29-17l82-48M-29 17l-82 48M29 17l82 48M0 34v70"/>
+ </g>
+ <circle cx="256" cy="250" r="11" fill="#f0eee5"/>
+ <path d="M256 69v28" stroke="#ed343b" stroke-width="12"/>
+ <path d="M103 352h42M367 352h42" stroke="#e32c35" stroke-width="7"/>
+ <path d="M22 22h72M22 22v72M490 22h-72M490 22v72M22 490h72M22 490v-72M490 490h-72M490 490v-72" fill="none" stroke="#9ca8a5" stroke-opacity=".35" stroke-width="3"/>
 </g>
-<circle cx="256" cy="225" r="13" fill="#f2e8df"/>
-<path d="M146 366h220" stroke="#e3272d" stroke-width="8"/>
-<path d="M170 387h172" stroke="#7b8588" stroke-width="3"/>
-<text x="256" y="432" fill="#f0eee8" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="48" font-weight="900" text-anchor="middle" letter-spacing="4">封锁</text>
-<text x="256" y="466" fill="#e33a36" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="5">DOOM LOCKDOWN</text>
 </svg>
