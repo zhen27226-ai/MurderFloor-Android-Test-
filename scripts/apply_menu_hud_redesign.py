@@ -140,7 +140,10 @@ func _install_sector07_backdrop() -> void:
 		original_background.hide()
 	var image := TextureRect.new()
 	image.name = "Sector07DepthBackdrop"
-	image.texture = load("res://assets/textures/sector07_menu_backdrop.svg")
+	var art_path := "res://assets/textures/sector07_menu_backdrop.png"
+	if not ResourceLoader.exists(art_path):
+		art_path = "res://assets/textures/sector07_menu_backdrop.svg"
+	image.texture = load(art_path)
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
