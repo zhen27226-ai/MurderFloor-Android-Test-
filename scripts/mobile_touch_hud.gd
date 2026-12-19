@@ -3,8 +3,13 @@ extends CanvasLayer
 var _root: Control
 var _pad: Panel
 var _nub: Panel
+var _hint: Label
 var _held_actions: Array[String] = []
 var _font: Font
+var _joystick_active := false
+const PAD_SIZE := Vector2(150, 150)
+const NUB_SIZE := Vector2(66, 66)
+const MOVE_RADIUS := 66.0
 
 func _ready() -> void:
 	if ResourceLoader.exists("res://assets/fonts/NotoSansSC.ttf"):
@@ -16,13 +21,27 @@ func _ready() -> void:
 
 	_pad = Panel.new()
 	_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pad.add_theme_stylebox_override("panel", _style(Color(0.035, 0.075, 0.09, 0.34), Color(0.72, 0.83, 0.76, 0.52), 80, 2))
+	_pad.size = PAD_SIZE
+	_pad.visible = false
+	_pad.add_theme_stylebox_override("panel", _style(Color(0.035, 0.075, 0.09, 0.38), Color(0.72, 0.83, 0.76, 0.62), 80, 2))
 	_root.add_child(_pad)
 
 	_nub = Panel.new()
 	_nub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_nub.add_theme_stylebox_override("panel", _style(Color(0.36, 0.53, 0.43, 0.72), Color(0.82, 0.91, 0.82, 0.88), 40, 2))
+	_nub.size = NUB_SIZE
+	_nub.add_theme_stylebox_override("panel", _style(Color(0.36, 0.53, 0.43, 0.82), Color(0.88, 0.96, 0.88, 0.96), 40, 2))
 	_pad.add_child(_nub)
+
+	_hint = Label.new()
+	_hint.text = "移动"
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", 15)
+	_hint.add_theme_color_override("font_color", Color(0.86, 0.94, 0.89, 0.9))
+	if _font:
+		_hint.add_theme_font_override("font", _font)
+	_hint.position = Vector2(38, 10)
+	_hint.size = Vector2(74, 24)
+	_pad.add_child(_hint)
 
 	_add_button("开火", "shoot", 28, 34, Vector2(112, 112), 23, Color(0.72, 0.20, 0.13, 0.82), Color(1.0, 0.54, 0.34, 0.98))
 	_add_button("瞄准", "aim", 160, 48, Vector2(78, 78), 17, Color(0.10, 0.22, 0.25, 0.78), Color(0.38, 0.79, 0.75, 0.9))
@@ -32,27 +51,29 @@ func _ready() -> void:
 	_add_button("跳跃", "jump", 28, 158, Vector2(68, 68), 15, Color(0.10, 0.22, 0.25, 0.78), Color(0.38, 0.79, 0.75, 0.9))
 	_add_button("切枪", "equip_next_weapon", 28, 236, Vector2(68, 68), 15, Color(0.10, 0.22, 0.25, 0.78), Color(0.38, 0.79, 0.75, 0.9))
 
-	var move_hint := Label.new()
-	move_hint.text = "移动"
-	move_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	move_hint.add_theme_font_size_override("font_size", 15)
-	move_hint.add_theme_color_override("font_color", Color(0.86, 0.94, 0.89, 0.82))
-	if _font:
-		move_hint.add_theme_font_override("font", _font)
-	move_hint.position = Vector2(76, 12)
-	move_hint.size = Vector2(74, 26)
-	_pad.add_child(move_hint)
+	_root.resized.connect(_on_viewport_resized)
 
-	_root.resized.connect(_layout)
-	_layout()
+func _on_viewport_resized() -> void:
+	if _joystick_active:
+		var center := _pad.position + PAD_SIZE * 0.5
+		_set_joystick_center(center)
 
-func _layout() -> void:
-	if not is_instance_valid(_root) or not is_instance_valid(_pad):
-		return
-	_pad.position = Vector2(38, _root.size.y - 188)
-	_pad.size = Vector2(150, 150)
-	_nub.size = Vector2(66, 66)
-	_nub.position = (_pad.size - _nub.size) * 0.5
+func begin_move(screen_position: Vector2) -> void:
+	_joystick_active = true
+	_pad.visible = true
+	_set_joystick_center(screen_position)
+	set_move_vector(Vector2.ZERO)
+
+func end_move() -> void:
+	_joystick_active = false
+	_pad.visible = false
+	set_move_vector(Vector2.ZERO)
+
+func _set_joystick_center(requested: Vector2) -> void:
+	var viewport_size := _root.size
+	var center_x := clampf(requested.x, PAD_SIZE.x * 0.5 + 8.0, viewport_size.x * 0.5 - PAD_SIZE.x * 0.5 - 8.0)
+	var center_y := clampf(requested.y, PAD_SIZE.y * 0.5 + 8.0, viewport_size.y - PAD_SIZE.y * 0.5 - 8.0)
+	_pad.position = Vector2(center_x, center_y) - PAD_SIZE * 0.5
 
 func _style(bg: Color, border: Color, radius: int, border_width: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -100,11 +121,11 @@ func _release_action(action: String) -> void:
 	_held_actions.erase(action)
 
 func get_joystick_center() -> Vector2:
-	return _pad.position + _pad.size * 0.5
+	return _pad.position + PAD_SIZE * 0.5
 
 func set_move_vector(value: Vector2) -> void:
 	if is_instance_valid(_nub) and is_instance_valid(_pad):
-		_nub.position = (_pad.size - _nub.size) * 0.5 + value * 42.0
+		_nub.position = (PAD_SIZE - NUB_SIZE) * 0.5 + value * MOVE_RADIUS
 
 func _exit_tree() -> void:
 	for action in _held_actions:
