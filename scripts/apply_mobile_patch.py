@@ -86,6 +86,30 @@ if "camera.fov = 42.0" not in source:
         1
     )
 
+# Ignore Android touch-to-mouse emulation so the move finger never tilts the camera.
+source = source.replace(
+    "if active and event is InputEventMouseMotion:",
+    'if active and event is InputEventMouseMotion and not OS.has_feature("mobile"):',
+    1
+)
+
+# Move action polling out of _unhandled_input. HUD Buttons consume their touch
+# events, so sprint/grenade/weapon switching must be polled in _process.
+action_start = source.find('\tif Input.is_action_just_pressed("quick_select_1"):')
+action_end = source.find('\n\n\nfunc _update_mobile_move', action_start)
+if action_start >= 0 and action_end >= 0:
+    action_block = source[action_start:action_end]
+    source = source[:action_start] + source[action_end:]
+    source = source.replace(
+        '\tfps_camera.global_transform = camera.global_transform\n\tpass',
+        '\tfps_camera.global_transform = camera.global_transform\n\t_process_mobile_actions()',
+        1
+    )
+    if "func _process_mobile_actions()" not in source:
+        source += "\nfunc _process_mobile_actions() -> void:\n" + action_block + "\n"
+else:
+    raise SystemExit("Could not relocate gameplay action polling")
+
 player.write_text(source, encoding="utf-8")
 ui = root / "src/ui/mobile_touch_hud.gd"
 ui.parent.mkdir(parents=True, exist_ok=True)
