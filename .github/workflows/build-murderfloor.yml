@@ -210,7 +210,8 @@ jobs:
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
-          filesystem/import/blender/blender3_path = "$BLENDER_DIR"\nfilesystem/import/blender/rpc_port = 0
+          filesystem/import/blender/blender3_path = "$BLENDER_DIR"
+filesystem/import/blender/rpc_port = 0
           EOF
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
