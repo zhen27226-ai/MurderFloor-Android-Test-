@@ -47,8 +47,6 @@ func open_pause() -> void:
 	get_tree().paused = true
 	if Engine.time_scale != 0.0:
 		Engine.time_scale = 1.0
-	if Engine.has_singleton("GameManager"):
-		pass
 	GameManager.game_status = GameManager.GameStatus.PAUSED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_show_pause_page()
@@ -118,10 +116,18 @@ func _build_pause_content() -> void:
 	settings_page.visible = false
 	settings_page.add_theme_constant_override("separation", 8)
 	pages.add_child(settings_page)
-	_add_slider(settings_page, "主音量 / MASTER", 0.0, 1.0, Settings.master_volume, func(v): Settings.master_volume = v; Settings.save_settings())
-	_add_slider(settings_page, "音效音量 / SFX", 0.0, 1.0, Settings.sfx_volume, func(v): Settings.sfx_volume = v; Settings.save_settings())
-	_add_slider(settings_page, "视角灵敏度 / LOOK", 0.0005, 0.005, Settings.mouse_sensitivity, func(v): Settings.mouse_sensitivity = v; Settings.save_settings())
-	_add_slider(settings_page, "触控视角 / TOUCH", 0.4, 2.0, Settings.touch_sensitivity, func(v): Settings.touch_sensitivity = v; Settings.save_settings())
+	_add_slider(settings_page, "主音量 / MASTER", 0.0, 1.0, Settings.master_volume, func(v: float):
+		Settings.master_volume = v
+		Settings.save_settings())
+	_add_slider(settings_page, "音效音量 / SFX", 0.0, 1.0, Settings.sfx_volume, func(v: float):
+		Settings.sfx_volume = v
+		Settings.save_settings())
+	_add_slider(settings_page, "视角灵敏度 / LOOK", 0.0005, 0.005, Settings.mouse_sensitivity, func(v: float):
+		Settings.mouse_sensitivity = v
+		Settings.save_settings())
+	_add_slider(settings_page, "触控视角 / TOUCH", 0.4, 2.0, Settings.touch_sensitivity, func(v: float):
+		Settings.touch_sensitivity = v
+		Settings.save_settings())
 	_add_action_button(settings_page, "返回暂停菜单", "BACK", _show_pause_page)
 
 func _show_pause_page() -> void:
@@ -143,7 +149,7 @@ func _add_action_button(parent: VBoxContainer, label: String, tag: String, actio
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", 17)
 	button.add_theme_color_override("font_color", TEXT)
-	button.add_theme_stylebox_override("normal", _button_style(primary ? Color(0.31, 0.075, 0.065, 0.98) : Color(0.075, 0.105, 0.11, 0.96), primary ? RED : EDGE))
+	button.add_theme_stylebox_override("normal", _button_style(Color(0.31, 0.075, 0.065, 0.98) if primary else Color(0.075, 0.105, 0.11, 0.96), RED if primary else EDGE))
 	button.add_theme_stylebox_override("hover", _button_style(Color(0.18, 0.22, 0.21, 1), RED))
 	button.add_theme_stylebox_override("pressed", _button_style(Color(0.38, 0.10, 0.08, 1), Color(1, 0.55, 0.4, 1)))
 	button.pressed.connect(action)
