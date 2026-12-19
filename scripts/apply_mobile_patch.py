@@ -48,6 +48,13 @@ touch_block = """
 		elif event.index == _look_touch_index:
 			_apply_mobile_look(event.relative)
 """
+# Touch input must run before Control GUI filtering. HUD buttons use STOP,
+# so _unhandled_input misses swipes that begin over those controls.
+import re
+source, _touch_handler_count = re.subn(r"func _unhandled_input\\(([^)]*)\\)", r"func _input(\\1)", source, count=1)
+if _touch_handler_count != 1:
+    raise SystemExit("Could not promote player touch handler to _input")
+
 if "InputEventScreenDrag" not in source:
     marker = "\t\tcamera.rotation.x = clamp(camera.rotation.x, -PI/2, PI/2)\n"
     if marker not in source:
