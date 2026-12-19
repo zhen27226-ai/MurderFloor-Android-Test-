@@ -143,8 +143,8 @@ func _apply_doom_lockdown_skin() -> void:
 		var button := node as Button
 		if titles.has(button.name):
 			button.text = titles[button.name]
-		button.custom_minimum_size = Vector2(0, 58)
-		button.add_theme_font_size_override("font_size", 21)
+		button.custom_minimum_size = Vector2(0, 76)
+		button.add_theme_font_size_override("font_size", 27)
 		button.add_theme_color_override("font_color", Color(0.91, 0.94, 0.91, 1))
 		button.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
 		button.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
@@ -158,15 +158,15 @@ func _apply_doom_lockdown_skin() -> void:
 		header.name = "DoomLockdownHeader"
 		header.text = "末日封锁  /  DOOM LOCKDOWN"
 		header.position = Vector2(26, 24)
-		header.size = Vector2(560, 44)
-		header.add_theme_font_size_override("font_size", 25)
+		header.size = Vector2(720, 58)
+		header.add_theme_font_size_override("font_size", 36)
 		header.add_theme_color_override("font_color", Color(0.94, 0.94, 0.88, 1))
 		main.add_child(header)
 		var sub := Label.new()
 		sub.text = "城市隔离区 · 生存行动系统"
 		sub.position = Vector2(28, 68)
-		sub.size = Vector2(420, 28)
-		sub.add_theme_font_size_override("font_size", 14)
+		sub.size = Vector2(560, 34)
+		sub.add_theme_font_size_override("font_size", 18)
 		sub.add_theme_color_override("font_color", Color(0.78, 0.30, 0.22, 1))
 		main.add_child(sub)
 
@@ -197,8 +197,9 @@ func _ready() -> void:
 func _apply_doom_lockdown_frame() -> void:
 	var panel := get_node_or_null("HBoxContainer/MenuPanel") as PanelContainer
 	if panel:
+		panel.custom_minimum_size = Vector2(920, 620)
 		var frame := StyleBoxFlat.new()
-		frame.bg_color = Color(0.035, 0.047, 0.052, 0.94)
+		frame.bg_color = Color(0.025, 0.035, 0.039, 0.97)
 		frame.border_color = Color(0.52, 0.16, 0.12, 0.95)
 		frame.set_border_width_all(1)
 		frame.border_width_left = 5
@@ -206,6 +207,12 @@ func _apply_doom_lockdown_frame() -> void:
 		frame.shadow_color = Color(0, 0, 0, 0.55)
 		frame.shadow_size = 18
 		panel.add_theme_stylebox_override("panel", frame)
+	var logo := get_node_or_null("HBoxContainer/MenuPanel/MarginContainer/VBoxContainer/Logo") as TextureRect
+	if logo:
+		logo.custom_minimum_size = Vector2(820, 210)
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var version := get_node_or_null("VersionLabel") as Label
 	if version:
 		version.text = "DOOM LOCKDOWN  |  FIELD BUILD 0.1"
