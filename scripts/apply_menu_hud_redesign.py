@@ -19,7 +19,7 @@ for scene in root.rglob("*.tscn"):
  chunks=re.split(r'(?=\\[node )',text)
  changed=False
  for i,chunk in enumerate(chunks):
-  if re.match(r'\\[node .*type="AudioStreamPlayer(?:2D|3D)?"',chunk) and "bus =" not in chunk.split("\\n\\n",1)[0]:
+  if re.match(r'\\[node .*type="AudioStreamPlayer(?:2D|3D)?"',chunk) and "bus =" not in chunk.split("\n\n",1)[0]:
    line_end=chunk.find("\\n")
    chunks[i]=chunk[:line_end+1]+'bus = "SFX"\\n'+chunk[line_end+1:]
    changed=True
@@ -34,17 +34,21 @@ if "func _apply_full_bleed_command_layout()" not in l:
 
 func _apply_full_bleed_command_layout() -> void:
 	var viewport := get_viewport_rect().size
-	var panel := get_node_or_null("HBoxContainer/MenuPanel") as PanelContainer
-	if panel:
-		panel.anchor_left = 0.56
-		panel.anchor_right = 0.97
-		panel.anchor_top = 0.12
-		panel.anchor_bottom = 0.88
-		panel.offset_left = 0
-		panel.offset_right = 0
-		panel.offset_top = 0
-		panel.offset_bottom = 0
-		panel.custom_minimum_size = Vector2(0, 0)
+	var hbox := get_node_or_null("HBoxContainer") as HBoxContainer
+	if hbox:
+		var left_spacer := hbox.get_node_or_null("Spacer") as Control
+		var right_spacer := hbox.get_node_or_null("Spacer2") as Control
+		var panel := hbox.get_node_or_null("MenuPanel") as PanelContainer
+		if left_spacer:
+			left_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			left_spacer.size_flags_stretch_ratio = 1.30
+		if right_spacer:
+			right_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			right_spacer.size_flags_stretch_ratio = 0.06
+		if panel:
+			panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			panel.size_flags_stretch_ratio = 1.0
+			panel.custom_minimum_size = Vector2(420, 0)
 		var transparent := StyleBoxFlat.new()
 		transparent.bg_color = Color(0.018, 0.028, 0.031, 0.36)
 		transparent.border_color = Color(0.35, 0.44, 0.41, 0.50)
@@ -182,7 +186,6 @@ func return_to_main_menu() -> void:
 	for child in hud.get_children():
 		child.queue_free()
 	GameManager.world = null
-	GameManager.player = null
 	GameManager.game_status = GameManager.GameStatus.NONE
 	active_player = null
 	player_fps = null
