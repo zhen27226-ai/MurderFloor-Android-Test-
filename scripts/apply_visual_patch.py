@@ -138,13 +138,9 @@ def wave_patch(s):
     if "DOOM LOCKDOWN wave display" in s:
         return s
     s = s.replace(
-        "func _ready():\n\tpass",
-        "func _ready():\n\tpass"
-    )
-    s = s.replace(
-        "func display_wave_info(wave_nr:int, active_zombies:int, remaining_zombies:int):\n\tlabel.text = \"Wave \" + str(wave_nr) + \"\\nZombies: \" + str(active_zombies) + \" (\" + str(remaining_zombies) + \")",
-        """func _ready():
-	# DOOM LOCKDOWN wave display
+        "func display_wave_info(wave_nr:int, active_zombies:int, remaining_zombies:int):",
+        """# DOOM LOCKDOWN wave display
+func _ready():
 	var margin = $MarginContainer
 	margin.offset_left = -224
 	margin.offset_right = -28
@@ -161,16 +157,14 @@ def wave_patch(s):
 	panel.set_content_margin_all(10)
 	label.add_theme_stylebox_override("normal", panel)
 
-func display_wave_info(wave_nr:int, active_zombies:int, remaining_zombies:int):
-	label.text = "行动波次  %02d\\n感染者  %02d / %02d" % [wave_nr, active_zombies, remaining_zombies]"""
+func display_wave_info(wave_nr:int, active_zombies:int, remaining_zombies:int):""",
+        1
     )
-    if "DOOM LOCKDOWN wave display" not in s:
-        s = s.replace("func display_wave_info", "func display_wave_info", 1)
-        s = s.replace(
-            "func display_wave_info(wave_nr:int, active_zombies:int, remaining_zombies:int):\n\tlabel.text = \"Wave \" + str(wave_nr) + \"\\nZombies: \" + str(active_zombies) + \" (\" + str(remaining_zombies) + \")",
-            "func display_wave_info(wave_nr:int, active_zombies:int, remaining_zombies:int):\n\tlabel.text = \"行动波次  %02d\\n感染者  %02d / %02d\" % [wave_nr, active_zombies, remaining_zombies]"
-        )
-        s = s.replace("func display_wave_info", "# DOOM LOCKDOWN wave display\nfunc display_wave_info", 1)
+    s = s.replace(
+        'label.text = "Wave " + str(wave_nr) + "\\nZombies: " + str(active_zombies) + " (" + str(remaining_zombies) + ")"',
+        'label.text = "行动波次  %02d\\n感染者  %02d / %02d" % [wave_nr, active_zombies, remaining_zombies]',
+        1
+    )
     return s
 
 patch("src/hud/hud_wave_counter.gd", wave_patch)
