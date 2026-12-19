@@ -49,7 +49,7 @@ touch_block = """
 			_apply_mobile_look(event.relative)
 """
 if "InputEventScreenDrag" not in source:
-    marker = "\t\t\tcamera.rotation.x = clamp(camera.rotation.x, -PI/2, PI/2)\n"
+    marker = "\t\tcamera.rotation.x = clamp(camera.rotation.x, -PI/2, PI/2)\n"
     if marker not in source:
         raise SystemExit("Could not find mouse-look block")
     source = source.replace(marker, marker + touch_block, 1)
