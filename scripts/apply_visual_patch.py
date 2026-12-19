@@ -35,7 +35,13 @@ func _show_doom_lockdown_splash() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.expand = true
 	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
-	backdrop.texture = load("res://assets/textures/murderfloor_splash.png")
+	var splash_path := "res://assets/textures/murderfloor_splash.png"
+	if not ResourceLoader.exists(splash_path):
+		splash_path = "res://assets/textures/sector07_menu_backdrop.svg"
+	if ResourceLoader.exists(splash_path):
+		backdrop.texture = load(splash_path)
+	else:
+		push_warning("No splash artwork found; continuing with branded intro without a background texture.")
 	root_panel.add_child(backdrop)
 	var atmosphere := ColorRect.new()
 	atmosphere.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
