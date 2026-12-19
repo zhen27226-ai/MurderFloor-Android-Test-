@@ -8,6 +8,7 @@ on:
       - 'MurderFloor_Android_Build_Test.zip'
       - '.github/workflows/build-murderfloor.yml'
       - 'scripts/**'
+      - 'branding/**'
 
 jobs:
   build:
@@ -27,6 +28,32 @@ jobs:
       - name: Apply mobile touch controls
         run: |
           python3 scripts/apply_mobile_patch.py "$PROJECT_DIR"
+
+      - name: Install game icon at project root
+        run: |
+          test -s branding/app-icon.svg
+          cp branding/app-icon.svg "$PROJECT_DIR/icon.svg"
+          python3 - "$PROJECT_DIR/project.godot" <<'PY'
+          import pathlib, re, sys
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text(encoding="utf-8")
+          if "[application]" not in s:
+              s = "[application]\nconfig/icon=\"res://icon.svg\"\n\n" + s
+          else:
+              start = s.index("[application]")
+              next_section = s.find("\n[", start + 1)
+              if next_section < 0:
+                  next_section = len(s)
+              section = s[start:next_section]
+              if re.search(r"(?m)^config/icon\\s*=", section):
+                  section = re.sub(r"(?m)^config/icon\\s*=.*$", 'config/icon="res://icon.svg"', section)
+              else:
+                  section = section.replace("[application]", '[application]\nconfig/icon="res://icon.svg"', 1)
+              s = s[:start] + section + s[next_section:]
+          p.write_text(s, encoding="utf-8")
+          print("Installed res://icon.svg and set application/config/icon")
+          PY
+          test -s "$PROJECT_DIR/icon.svg"
 
       - name: Set up Java
         uses: actions/setup-java@v4
