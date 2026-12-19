@@ -15,10 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Extract source files for review
+        shell: bash
         run: |
           mkdir -p inspect
           unzip -q MurderFloor_Android_Build_Test.zip -d extracted
-          find extracted -type f \\( -name '*.gd' -o -name '*.tscn' -o -name '*.tres' -o -name 'project.godot' -o -name '*.gdshader' \\) -print0 | while IFS= read -r -d '' f; do
+          find extracted -type f | grep -E '\.(gd|tscn|tres|gdshader)$|/project\.godot$' | while IFS= read -r f; do
             rel="${f#extracted/}"
             mkdir -p "inspect/$(dirname "$rel")"
             cp "$f" "inspect/$rel"
